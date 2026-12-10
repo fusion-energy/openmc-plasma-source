@@ -71,3 +71,16 @@ def test_get_reactions_from_fuel(fuel, expected_output):
             get_reactions_from_fuel(fuel)
     else:
         assert get_reactions_from_fuel(fuel) == expected_output
+
+
+@pytest.mark.parametrize(
+    "fuel, message",
+    [
+        ({"T": -0.5, "D": 1.5}, r'must be above 0, "T" is -0.5'),
+        ({"D": 1.5, "T": -0.5}, r'must be below 1, "D" is 1.5'),
+    ],
+)
+def test_fuel_value_error_reports_the_value(fuel, message):
+    """The error for an out of range fuel fraction names the key and the value"""
+    with pytest.raises(ValueError, match=message):
+        get_neutron_energy_distribution(20e3, fuel)
