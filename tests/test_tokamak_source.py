@@ -33,10 +33,10 @@ def tokamak_args_dict():
         "ion_density_peaking_factor": 1,
         "ion_density_pedestal": 1.09e20,
         "ion_density_separatrix": 3e19,
-        "ion_temperature_centre": 45.9,
+        "ion_temperature_centre": 45.9e3,  # eV, as tokamak_source expects
         "ion_temperature_peaking_factor": 8.06,
-        "ion_temperature_pedestal": 6.09,
-        "ion_temperature_separatrix": 0.1,
+        "ion_temperature_pedestal": 6.09e3,
+        "ion_temperature_separatrix": 0.1e3,
         "mode": "H",
         "ion_temperature_beta": 6,
         "mesh_resolution": FAST_MESH,
@@ -314,22 +314,19 @@ def test_bad_ion_density(tokamak_args_dict):
     assert "must not be negative" in str(excinfo.value)
 
 
+def test_fixture_temperatures_give_fusion_neutrons(tokamak_args_dict):
+    """tokamak_source takes eV. If the fixture temperatures are keV values
+    passed as eV (45.9 eV core), the neutron rate collapses to about 1e-5 per
+    second. At 45.9 keV it is about 1e15 per second, so a rate above 1 per
+    second catches a units regression."""
+    source = tokamak_source(**tokamak_args_dict).source
+    assert source.strength > 1.0
+
+
 def test_ion_temperature(tokamak_args_dict, tokamak_source_example):
     # test with values of r that are within acceptable ranges.
     r = np.linspace(0.0, 2.9, 100)
-    temperature = tokamak_ion_temperature(
-        r=r,
-        mode=tokamak_args_dict["mode"],
-        pedestal_radius=tokamak_args_dict["pedestal_radius"],
-        ion_temperature_pedestal=tokamak_args_dict["ion_temperature_pedestal"],
-        ion_temperature_centre=tokamak_args_dict["ion_temperature_centre"],
-        ion_temperature_beta=tokamak_args_dict["ion_temperature_beta"],
-        ion_temperature_peaking_factor=tokamak_args_dict[
-            "ion_temperature_peaking_factor"
-        ],
-        ion_temperature_separatrix=tokamak_args_dict["ion_temperature_separatrix"],
-        minor_radius=tokamak_args_dict["minor_radius"],
-    )
+    temperature = _ion_temperature(tokamak_args_dict, r, tokamak_args_dict["mode"])
     assert isinstance(temperature, np.ndarray)
     assert len(temperature) == len(r)
     assert np.all(np.isfinite(temperature))
@@ -339,19 +336,7 @@ def test_bad_ion_temperature(tokamak_args_dict):
     # It should fail if given a negative r
     with pytest.raises(ValueError) as excinfo:
         r = [0, 5, -6]
-        tokamak_ion_temperature(
-            r=r,
-            mode=tokamak_args_dict["mode"],
-            pedestal_radius=tokamak_args_dict["pedestal_radius"],
-            ion_temperature_pedestal=tokamak_args_dict["ion_temperature_pedestal"],
-            ion_temperature_centre=tokamak_args_dict["ion_temperature_centre"],
-            ion_temperature_beta=tokamak_args_dict["ion_temperature_beta"],
-            ion_temperature_peaking_factor=tokamak_args_dict[
-                "ion_temperature_peaking_factor"
-            ],
-            ion_temperature_separatrix=tokamak_args_dict["ion_temperature_separatrix"],
-            minor_radius=tokamak_args_dict["minor_radius"],
-        )
+        _ion_temperature(tokamak_args_dict, r, tokamak_args_dict["mode"])
     assert "must not be negative" in str(excinfo.value)
 
 
@@ -453,10 +438,10 @@ def tokamak_source_strategy(draw):
         ion_density_peaking_factor=1,
         ion_density_pedestal=1.01e20,
         ion_density_separatrix=3e19,
-        ion_temperature_centre=45.9,
+        ion_temperature_centre=45.9e3,
         ion_temperature_peaking_factor=8.06,
-        ion_temperature_pedestal=6.09,
-        ion_temperature_separatrix=0.1,
+        ion_temperature_pedestal=6.09e3,
+        ion_temperature_separatrix=0.1e3,
         mode="H",
         ion_temperature_beta=6,
         mesh_resolution=(10, 10),
@@ -624,15 +609,17 @@ def _ion_density(args, r, mode):
 
 
 def _ion_temperature(args, r, mode):
+    """Call tokamak_ion_temperature, which takes keV, with the eV values the
+    fixtures hold for tokamak_source."""
     return tokamak_ion_temperature(
         r=r,
         mode=mode,
         pedestal_radius=args["pedestal_radius"],
-        ion_temperature_pedestal=args["ion_temperature_pedestal"],
-        ion_temperature_centre=args["ion_temperature_centre"],
+        ion_temperature_pedestal=args["ion_temperature_pedestal"] / 1e3,
+        ion_temperature_centre=args["ion_temperature_centre"] / 1e3,
         ion_temperature_beta=args["ion_temperature_beta"],
         ion_temperature_peaking_factor=args["ion_temperature_peaking_factor"],
-        ion_temperature_separatrix=args["ion_temperature_separatrix"],
+        ion_temperature_separatrix=args["ion_temperature_separatrix"] / 1e3,
         minor_radius=args["minor_radius"],
     )
 
@@ -708,16 +695,16 @@ def test_ion_temperature_all_modes_finite(tokamak_args_dict, mode):
 @pytest.mark.parametrize("mode", ["H", "A"])
 def test_ion_temperature_h_a_boundary_conditions(tokamak_args_dict, mode):
     """In H/A mode, temperature equals ion_temperature_centre at r=0 and
-    ion_temperature_separatrix at r=minor_radius (inputs keV, output eV)."""
+    ion_temperature_separatrix at r=minor_radius (all in eV here)."""
     r = np.array([0.0, tokamak_args_dict["minor_radius"]])
     temperature = _ion_temperature(tokamak_args_dict, r, mode)
 
     np.testing.assert_allclose(
-        temperature[0], tokamak_args_dict["ion_temperature_centre"] * 1e3, rtol=1e-6
+        temperature[0], tokamak_args_dict["ion_temperature_centre"], rtol=1e-6
     )
     np.testing.assert_allclose(
         temperature[1],
-        tokamak_args_dict["ion_temperature_separatrix"] * 1e3,
+        tokamak_args_dict["ion_temperature_separatrix"],
         rtol=1e-6,
     )
 
