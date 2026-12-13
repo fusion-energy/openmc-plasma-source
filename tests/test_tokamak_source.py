@@ -519,7 +519,7 @@ def _uniform_args(**overrides):
 
 
 def _strength_moments(mesh_source):
-    """Strength-weighted <R> and <Z^2> over mesh cell centres."""
+    """Strength-weighted <R>, <Z>, <Z^2> over mesh cell centres, plus the Z bin width."""
     mesh = mesh_source.mesh
     # MeshSource stores sources flattened in mesh index (Fortran) order
     strengths = np.array([src.strength for src in mesh_source.sources]).reshape(

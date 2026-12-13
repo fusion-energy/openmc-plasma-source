@@ -63,7 +63,7 @@ def neutron_energy_std_dev(ion_temperature: float, reaction: str) -> float:
         ValueError: if the reaction is not 'DD' or 'DT' then a ValueError is raised.
 
     Returns:
-        The mean neutron energy in eV
+        The standard deviation of the neutron energy in eV
     """
 
     # values from Ballabio paper
@@ -146,9 +146,9 @@ def get_neutron_energy_distribution(
                 f'Fuel dictionary keys must be either "D" or "T" not "{k}".'
             )
         if v < 0:
-            raise ValueError(f'Fuel dictionary values must be above 0 not "{k}".')
+            raise ValueError(f'Fuel dictionary values must be above 0, "{k}" is {v}.')
         if v > 1:
-            raise ValueError(f'Fuel dictionary values must be below 1 not "{k}".')
+            raise ValueError(f'Fuel dictionary values must be below 1, "{k}" is {v}.')
 
     # 1.0 neutron yield, all reactions scaled by this value
     num_of_vals = 100
