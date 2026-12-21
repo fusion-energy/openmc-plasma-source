@@ -1,3 +1,5 @@
+import NeSST as nst
+import numpy as np
 import pytest
 
 from openmc_plasma_source import (
@@ -84,3 +86,23 @@ def test_fuel_value_error_reports_the_value(fuel, message):
     """The error for an out of range fuel fraction names the key and the value"""
     with pytest.raises(ValueError, match=message):
         get_neutron_energy_distribution(20e3, fuel)
+
+
+def _tt_tabular(temperature, fuel):
+    dist = get_neutron_energy_distribution(temperature, fuel)
+    if fuel == {"T": 1.0}:
+        return dist
+    return dist.distribution[2]
+
+
+@pytest.mark.parametrize("fuel", [{"T": 1.0}, {"T": 0.5, "D": 0.5}])
+@pytest.mark.parametrize("temperature", [2e3, 1e4, 5e4])
+def test_tt_spectrum_resolved(temperature, fuel):
+    """The tabulated T+T spectrum starts above 0 and follows the NeSST spectrum"""
+    tt = _tt_tabular(temperature, fuel)
+    assert tt.x[0] > 0.0
+    energies = np.linspace(tt.x[0], tt.x[-1], 200001)
+    reference = nst.dNdE_TT(energies, temperature)
+    scale = tt.p.max() / reference.max()
+    error = np.abs(np.interp(energies, tt.x, tt.p) / scale - reference)
+    assert error.max() < 5e-3 * reference.max()
