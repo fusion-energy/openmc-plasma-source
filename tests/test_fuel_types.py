@@ -106,3 +106,13 @@ def test_tt_spectrum_resolved(temperature, fuel):
     scale = tt.p.max() / reference.max()
     error = np.abs(np.interp(energies, tt.x, tt.p) / scale - reference)
     assert error.max() < 5e-3 * reference.max()
+
+
+def test_d_only_fuel_does_not_build_tt_grid(monkeypatch):
+    """The T+T energy grid is slow to build and D-only fuel has no use for it"""
+
+    def fail(*args, **kwargs):
+        raise AssertionError("_tt_energy_grid called for D-only fuel")
+
+    monkeypatch.setattr("openmc_plasma_source.fuel_types._tt_energy_grid", fail)
+    get_neutron_energy_distribution(1e4, {"D": 1.0})
