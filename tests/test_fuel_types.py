@@ -116,3 +116,33 @@ def test_d_only_fuel_does_not_build_tt_grid(monkeypatch):
 
     monkeypatch.setattr("openmc_plasma_source.fuel_types._tt_energy_grid", fail)
     get_neutron_energy_distribution(1e4, {"D": 1.0})
+
+
+@pytest.mark.parametrize(
+    "temperature, observed",
+    [
+        (200.0, 2.981e-1),
+        (1e3, 5.592e-3),
+        (2e3, 1.765e-3),
+        (1e4, 1.390e-4),
+        (1.1e4, 1.317e-4),
+        (4.59e4, 2.720e-6),
+        (5e4, 6.515e-5),
+    ],
+)
+def test_tt_grid_binning_effect(monkeypatch, temperature, observed):
+    """Compares the T+T spectrum on the grid shared by a temperature bin with
+    the one on a grid built for the exact temperature. The values are the
+    largest differences observed, as a fraction of the peak, when the binning
+    was added. They record behaviour and are not a physics tolerance."""
+    binned = get_neutron_energy_distribution(temperature, {"T": 1.0})
+    monkeypatch.setattr(
+        "openmc_plasma_source.fuel_types._round_ion_temperature", lambda t: t
+    )
+    exact = get_neutron_energy_distribution(temperature, {"T": 1.0})
+
+    energies = np.union1d(binned.x, exact.x)
+    difference = np.interp(energies, binned.x, binned.p) - np.interp(
+        energies, exact.x, exact.p
+    )
+    assert np.abs(difference).max() / exact.p.max() < 1.25 * observed
