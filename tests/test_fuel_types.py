@@ -1,3 +1,5 @@
+import NeSST as nst
+import numpy as np
 import pytest
 
 from openmc_plasma_source import (
@@ -84,3 +86,42 @@ def test_fuel_value_error_reports_the_value(fuel, message):
     """The error for an out of range fuel fraction names the key and the value"""
     with pytest.raises(ValueError, match=message):
         get_neutron_energy_distribution(20e3, fuel)
+
+
+def _tt_tabular(temperature, fuel):
+    dist = get_neutron_energy_distribution(temperature, fuel)
+    if fuel == {"T": 1.0}:
+        return dist
+    return dist.distribution[2]
+
+
+@pytest.mark.parametrize("fuel", [{"T": 1.0}, {"T": 0.5, "D": 0.5}])
+@pytest.mark.parametrize(
+    "temperature, tolerance",
+    [
+        (1e3, 1.5e-2),  # narrow peak, harder to resolve
+        (2e3, 5e-3),
+        (9.87e3, 5e-3),  # edge of a temperature bin of the cached energy grid
+        (1e4, 5e-3),
+        (5e4, 5e-3),
+    ],
+)
+def test_tt_spectrum_resolved(temperature, tolerance, fuel):
+    """The tabulated T+T spectrum starts above 0 and follows the NeSST spectrum"""
+    tt = _tt_tabular(temperature, fuel)
+    assert tt.x[0] > 0.0
+    energies = np.linspace(tt.x[0], tt.x[-1], 200001)
+    reference = nst.dNdE_TT(energies, temperature)
+    scale = tt.p.max() / reference.max()
+    error = np.abs(np.interp(energies, tt.x, tt.p) / scale - reference)
+    assert error.max() < tolerance * reference.max()
+
+
+def test_d_only_fuel_does_not_build_tt_grid(monkeypatch):
+    """The T+T energy grid is slow to build and D-only fuel has no use for it"""
+
+    def fail(*args, **kwargs):
+        raise AssertionError("_tt_energy_grid called for D-only fuel")
+
+    monkeypatch.setattr("openmc_plasma_source.fuel_types._tt_energy_grid", fail)
+    get_neutron_energy_distribution(1e4, {"D": 1.0})

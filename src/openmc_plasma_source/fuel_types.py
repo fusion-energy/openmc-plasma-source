@@ -2,6 +2,7 @@ import NeSST as nst
 import numpy as np
 import openmc.stats
 
+from functools import lru_cache
 from typing import Dict, List
 
 
@@ -110,6 +111,54 @@ def get_reactions_from_fuel(fuel: Dict[str, float]) -> List[str]:
         raise ValueError(msg)
 
 
+def _round_ion_temperature(ion_temperature: float) -> float:
+    """Rounds a temperature to the centre of a logarithmic bin 5% wide, so that
+    nearby temperatures share one cached T+T energy grid."""
+    return float(1.05 ** np.round(np.log(ion_temperature) / np.log(1.05)))
+
+
+@lru_cache(maxsize=None)
+def _tt_energy_grid(ion_temperature: float, num_points: int = 200) -> np.ndarray:
+    """Energy grid for the T+T neutron spectrum, concentrated where it curves.
+
+    The spectrum is first evaluated on a fine grid (logarithmic below 100 keV,
+    where it rises steeply from zero, linear above). The points are then
+    placed with a density proportional to the square root of the absolute
+    second derivative of the spectrum, which is the density that minimises
+    the error of linear interpolation (de Boor, "Good approximation by splines
+    with variable knots", 1973). A floor of 5% of the mean density keeps
+    points in the flat parts. The grid starts at 1 eV rather than 0.
+
+    Below an ion temperature of about 300 eV the peak is still poorly resolved
+    (pointwise error of about 33% of the peak at 200 eV).
+
+    The grid is cached and shared between callers, so it is read-only.
+
+    Parameters
+    ----------
+    ion_temperature : temperature of plasma ions in eV
+    num_points : number of points in the returned grid
+
+    Returns
+    -------
+    energies in eV, increasing
+    """
+    e_fine = np.unique(
+        np.concatenate([np.geomspace(1.0, 1e5, 300), np.linspace(1e5, 12e6, 2000)])
+    )
+    spectrum = nst.dNdE_TT(e_fine, ion_temperature)
+    curvature = np.abs(np.gradient(np.gradient(spectrum, e_fine), e_fine))
+    density = np.sqrt(curvature)
+    density = density + 0.05 * density.mean()
+    cumulative = np.concatenate(
+        [[0.0], np.cumsum(0.5 * (density[1:] + density[:-1]) * np.diff(e_fine))]
+    )
+    cumulative /= cumulative[-1]
+    grid = np.interp(np.linspace(0.0, 1.0, num_points), cumulative, e_fine)
+    grid.flags.writeable = False
+    return grid
+
+
 def get_neutron_energy_distribution(
     ion_temperature: float,
     fuel: Dict[str, float],
@@ -151,10 +200,6 @@ def get_neutron_energy_distribution(
             raise ValueError(f'Fuel dictionary values must be below 1, "{k}" is {v}.')
 
     # 1.0 neutron yield, all reactions scaled by this value
-    num_of_vals = 100
-    # single grid for TT neutrons
-    E_pspec = np.linspace(0, 12e6, num_of_vals)  # E_pspec is expected in eV units
-
     DDmean = neutron_energy_mean(ion_temperature=ion_temperature, reaction="DD")
     DTmean = neutron_energy_mean(ion_temperature=ion_temperature, reaction="DT")
     DD_std_dev = neutron_energy_std_dev(ion_temperature=ion_temperature, reaction="DD")
@@ -164,6 +209,7 @@ def get_neutron_energy_distribution(
 
     if reactions == ["TT"]:
         strength_TT = 1.0
+        E_pspec = _tt_energy_grid(_round_ion_temperature(ion_temperature))
         dNdE_TT = strength_TT * nst.dNdE_TT(E_pspec, ion_temperature)
         tt_source = openmc.stats.Tabular(E_pspec, dNdE_TT)
         return tt_source
@@ -190,6 +236,7 @@ def get_neutron_energy_distribution(
         # normal could be done with Muir but in this case we have the mean and std dev from NeSST
         # dt_source = openmc.stats.muir(e0=DTmean * 1e6, m_rat=5, kt=ion_temperature)
 
+        E_pspec = _tt_energy_grid(_round_ion_temperature(ion_temperature))
         dNdE_TT = strength_TT * nst.dNdE_TT(E_pspec, ion_temperature)
 
         # removing any zeros from the end of the array
@@ -205,8 +252,7 @@ def get_neutron_energy_distribution(
             probabilities = [strength_DD / total_strength, 1.0 / total_strength]
         else:
             total_strength = np.sum([strength_TT, strength_DD, 1.0])
-            # drop the first bin (E=0) from np.linspace which is aphysical for a neutron source
-            tt_source = openmc.stats.Tabular(E_pspec[1:], dNdE_TT[1:])
+            tt_source = openmc.stats.Tabular(E_pspec, dNdE_TT)
             probabilities = [
                 strength_DD / total_strength,
                 1.0 / total_strength,
