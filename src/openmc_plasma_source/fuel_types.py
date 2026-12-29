@@ -237,7 +237,9 @@ def get_neutron_energy_distribution(
         # dt_source = openmc.stats.muir(e0=DTmean * 1e6, m_rat=5, kt=ion_temperature)
 
         E_pspec = _tt_energy_grid(_round_ion_temperature(ion_temperature))
-        dNdE_TT = strength_TT * nst.dNdE_TT(E_pspec, ion_temperature)
+        # not scaled by strength_TT, which is in the probabilities below. OpenMC
+        # multiplies each probability by the integral of its distribution
+        dNdE_TT = nst.dNdE_TT(E_pspec, ion_temperature)
 
         # removing any zeros from the end of the array
         dNdE_TT = np.trim_zeros(dNdE_TT, "b")
@@ -246,8 +248,8 @@ def get_neutron_energy_distribution(
 
         openmc_univariate = [dd_source, dt_source]
 
-        # sometimes bins are empty
-        if len(E_pspec) == 0:
+        # sometimes bins are empty, or the T+T yield is zero (below 100 eV)
+        if strength_TT == 0 or len(E_pspec) == 0:
             total_strength = np.sum([strength_DD, 1.0])
             probabilities = [strength_DD / total_strength, 1.0 / total_strength]
         else:
