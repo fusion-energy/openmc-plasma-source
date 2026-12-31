@@ -12,7 +12,8 @@ sample_size = 20000
 minor_radius = 292.258
 major_radius = 906
 mode = "L"
-ion_density_centre = 45.9
+ion_density_centre = 1.09e20  # m-3
+ion_temperature_centre = 45.9  # keV
 
 # create a sample of (a, alpha) coordinates
 a = np.random.random(sample_size) * minor_radius
@@ -23,7 +24,7 @@ temperatures = tokamak_ion_temperature(
     mode=mode,
     pedestal_radius=0.8 * minor_radius,
     ion_temperature_pedestal=6.09,
-    ion_temperature_centre=ion_density_centre,
+    ion_temperature_centre=ion_temperature_centre,
     ion_temperature_beta=2,
     ion_temperature_peaking_factor=8.06,
     ion_temperature_separatrix=0.1,
@@ -41,7 +42,10 @@ densities = tokamak_ion_density(
     r=a,
 )
 
-neutron_source_density = tokamak_neutron_source_density(densities, temperatures, "DD")
+# deuterium plasma, the 0.5 is there so that each pair of ions is counted once
+neutron_source_density = tokamak_neutron_source_density(
+    0.5 * densities**2, temperatures, "DD"
+)
 
 strengths = neutron_source_density / sum(neutron_source_density)
 
