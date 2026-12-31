@@ -6,20 +6,20 @@ from numpy.typing import NDArray
 import openmc
 from openmc import IndependentSource
 import openmc.checkvalue as cv
-from NeSST.spectral_model import reac_DD, reac_DT, reac_TT
+from fusion_neutron_utils import (
+    fusion_energy_per_reaction,
+    neutrons_per_reaction,
+    reactivity,
+)
 
 from .fuel_types import get_neutron_energy_distribution, get_reactions_from_fuel
 
 _EV_TO_J = 1.602176634e-19
-_FUSION_Q_MEV = {
-    "DD": 7.3,
-    "DT": 17.6,
-    "TT": 11.3,
-}
-_REACTION_REACTIVITY = {
-    "DD": reac_DD,
-    "DT": reac_DT,
-    "TT": reac_TT,
+# The branch that emits neutrons is first
+_REACTION_BRANCHES = {
+    "DD": ("D+D=n+He3", "D+D=p+T"),
+    "DT": ("D+T=n+a",),
+    "TT": ("T+T=2n+a",),
 }
 
 
@@ -331,12 +331,12 @@ def tokamak_source(
         elif reaction == "DT":
             fuel_density = fuel_densities["T"] * fuel_densities["D"]
 
-        reaction_rate = tokamak_reaction_rate(fuel_density, temperatures, reaction)
-        # TT produces two neutrons per fusion reaction; DD and DT produce one.
-        total_source_density += reaction_rate * (2 if reaction == "TT" else 1)
-        total_fusion_power_density += (
-            reaction_rate * _FUSION_Q_MEV[reaction] * 1e6 * _EV_TO_J
-        )
+        for branch in _REACTION_BRANCHES[reaction]:
+            reaction_rate = fuel_density * reactivity(temperatures, reaction=branch)
+            total_source_density += reaction_rate * neutrons_per_reaction(branch)
+            total_fusion_power_density += (
+                reaction_rate * fusion_energy_per_reaction(branch, "eV") * _EV_TO_J
+            )
 
     # Bin source density and temperature into mesh cells, weighting each grid
     # point by the plasma volume element (toroidal R * poloidal Jacobian).
@@ -616,10 +616,10 @@ def tokamak_reaction_rate(
         Fusion reaction rate density (reactions/s/m3).
     """
     try:
-        reactivity = _REACTION_REACTIVITY[reaction]
+        branch = _REACTION_BRANCHES[reaction][0]
     except KeyError as exc:
         raise ValueError(
             f'Reaction {reaction} not in available options ["DD", "DT", "TT"]'
         ) from exc
 
-    return np.asarray(ion_density) * reactivity(np.asarray(ion_temperature))
+    return np.asarray(ion_density) * reactivity(ion_temperature, reaction=branch)
