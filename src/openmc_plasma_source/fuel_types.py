@@ -1,6 +1,7 @@
 import NeSST as nst
 import numpy as np
 import openmc.stats
+from NeSST.constants import E0_DD, E0_DT
 
 from functools import lru_cache
 from typing import Dict, List
@@ -23,19 +24,20 @@ def neutron_energy_mean(ion_temperature: float, reaction: str) -> float:
         The mean neutron energy in eV.
     """
 
-    # values from Ballabio paper
+    # Thermal shift coefficients from the Ballabio paper. The energies at zero
+    # temperature are from relativistic two body kinematics
     if reaction == "DD":
         a_1 = 4.69515
         a_2 = -0.040729
         a_3 = 0.47
         a_4 = 0.81844
-        mean = 2.4495e6  # in units of eV
+        mean = E0_DD  # 2.4487 MeV, in units of eV
     elif reaction == "DT":
         a_1 = 5.30509
         a_2 = 2.4736e-3
         a_3 = 1.84
         a_4 = 1.3818
-        mean = 14.021e6  # in units of eV
+        mean = E0_DT  # 14.0284 MeV, in units of eV
     else:
         raise ValueError(f'reaction must be either "DD" or "DT" not {reaction}')
 
