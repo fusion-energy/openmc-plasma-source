@@ -1,6 +1,7 @@
 import NeSST as nst
 import numpy as np
 import pytest
+from NeSST.spectral_model import reac_DD, reac_DT, reac_TT
 
 from openmc_plasma_source import (
     get_neutron_energy_distribution,
@@ -125,3 +126,30 @@ def test_d_only_fuel_does_not_build_tt_grid(monkeypatch):
 
     monkeypatch.setattr("openmc_plasma_source.fuel_types._tt_energy_grid", fail)
     get_neutron_energy_distribution(1e4, {"D": 1.0})
+
+
+@pytest.mark.parametrize("temperature", [1e3, 1e4, 5e4])
+@pytest.mark.parametrize("tritium_fraction", [0.1, 0.5, 0.95])
+def test_mixture_weights_match_neutron_yields(temperature, tritium_fraction):
+    """The DD, DT and TT spectra are sampled in proportion to their neutron yields"""
+    f_D, f_T = 1 - tritium_fraction, tritium_fraction
+    mixture = get_neutron_energy_distribution(temperature, {"D": f_D, "T": f_T})
+
+    # OpenMC multiplies each probability by the integral of its distribution
+    weights = np.array(
+        [p * d.integral() for p, d in zip(mixture.probability, mixture.distribution)]
+    )
+    yields = np.array(
+        [
+            0.5 * f_D**2 * reac_DD(temperature),
+            f_D * f_T * reac_DT(temperature),
+            2 * 0.5 * f_T**2 * reac_TT(temperature),  # two neutrons per reaction
+        ]
+    )
+    assert weights / weights.sum() == pytest.approx(yields / yields.sum(), rel=1e-3)
+
+
+def test_tt_left_out_when_its_yield_is_zero():
+    """The T+T reactivity is zero at 50 eV, so only DD and DT are in the mixture"""
+    mixture = get_neutron_energy_distribution(50.0, {"D": 0.5, "T": 0.5})
+    assert len(mixture.distribution) == 2
