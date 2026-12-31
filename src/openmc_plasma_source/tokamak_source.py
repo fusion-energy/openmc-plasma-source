@@ -586,18 +586,21 @@ def tokamak_neutron_source_density(
 ) -> NDArray:
     """
     Computes the neutron source density given ion density and ion
-    temperature.
+    temperature. T+T gives two neutrons per reaction, D+T and D+D give one.
 
     Args:
-        ion_density: Ion density (m-3)
+        ion_density: Product of the densities of the two reacting ions (m-6),
+            halved if they are the same isotope, e.g. 0.5 * n_D**2 for 'DD'
+            and n_D * n_T for 'DT'
         ion_temperature: Ion temperature (eV)
-        reaction: The fusion reactions to consider e.g. 'DD'
+        reaction: The fusion reaction to consider, one of 'DD', 'DT' or 'TT'
 
     Returns:
         Neutron source density (neutron/s/m3)
     """
 
-    return tokamak_reaction_rate(ion_density, ion_temperature, reaction)
+    reaction_rate = tokamak_reaction_rate(ion_density, ion_temperature, reaction)
+    return reaction_rate * neutrons_per_reaction(_REACTION_BRANCHES[reaction][0])
 
 
 def tokamak_reaction_rate(
@@ -608,7 +611,8 @@ def tokamak_reaction_rate(
     """Compute the fusion reaction rate density for a reaction.
 
     Args:
-        ion_density: Reaction-specific density factor (m-3).
+        ion_density: Product of the densities of the two reacting ions (m-6),
+            halved if they are the same isotope.
         ion_temperature: Ion temperature (eV).
         reaction: Fusion reaction, one of ``"DD"``, ``"DT"``, or ``"TT"``.
 
