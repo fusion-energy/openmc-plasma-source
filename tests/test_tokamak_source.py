@@ -10,6 +10,7 @@ from openmc_plasma_source import (
     tokamak_convert_a_alpha_to_R_Z,
     tokamak_ion_density,
     tokamak_ion_temperature,
+    tokamak_neutron_source_density,
     tokamak_source,
 )
 from openmc_plasma_source.tokamak_source import _toroidal_phi_grid
@@ -804,3 +805,18 @@ def test_volume_and_fusion_power_of_uniform_plasma(
     assert make_source.fusion_power == pytest.approx(
         float(volume_m3 * power_density) * 1e-6, rel=1e-3
     )
+
+
+@pytest.mark.parametrize(
+    "reaction, neutrons_per_reaction", [("DD", 1), ("DT", 1), ("TT", 2)]
+)
+def test_neutron_source_density_counts_neutrons(reaction, neutrons_per_reaction):
+    """The source density is the reaction rate density times the neutrons per reaction"""
+    from NeSST.spectral_model import reac_DD, reac_DT, reac_TT
+
+    reactivity = {"DD": reac_DD, "DT": reac_DT, "TT": reac_TT}[reaction]
+    temperatures = np.array([1e3, 1e4, 1e5])  # eV
+    densities = np.array([1e39, 5e39, 1e40])  # m-6
+    expected = neutrons_per_reaction * densities * reactivity(temperatures)
+    source_density = tokamak_neutron_source_density(densities, temperatures, reaction)
+    assert source_density == pytest.approx(expected, rel=1e-3)
