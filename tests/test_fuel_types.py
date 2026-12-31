@@ -2,13 +2,13 @@ import NeSST as nst
 import numpy as np
 import pytest
 import scipy.constants as sc
+from fusion_neutron_utils import neutron_energy_spectrum
 from NeSST.spectral_model import reac_DD, reac_DT, reac_TT
 
 from openmc_plasma_source import (
     get_neutron_energy_distribution,
     get_reactions_from_fuel,
 )
-from openmc_plasma_source.fuel_types import neutron_energy_mean
 
 
 @pytest.mark.parametrize(
@@ -100,24 +100,27 @@ def _tt_tabular(temperature, fuel):
 
 @pytest.mark.parametrize("fuel", [{"T": 1.0}, {"T": 0.5, "D": 0.5}])
 @pytest.mark.parametrize(
-    "temperature, tolerance",
-    [
-        (1e3, 1.5e-2),  # narrow peak, harder to resolve
-        (2e3, 5e-3),
-        (9.87e3, 5e-3),  # edge of a temperature bin of the cached energy grid
-        (1e4, 5e-3),
-        (5e4, 5e-3),
-    ],
+    "temperature",
+    [2e2, 1e3, 2e3, 9.87e3, 1e4, 5e4],  # 9.87e3 is the edge of a bin of the cached grid
 )
-def test_tt_spectrum_resolved(temperature, tolerance, fuel):
-    """The tabulated T+T spectrum starts above 0 and follows the NeSST spectrum"""
+def test_tt_spectrum_resolved(temperature, fuel):
+    """The tabulated T+T spectrum starts above 0 and follows the exact spectrum"""
     tt = _tt_tabular(temperature, fuel)
     assert tt.x[0] > 0.0
     energies = np.linspace(tt.x[0], tt.x[-1], 200001)
+    reference = np.array(neutron_energy_spectrum(energies, temperature))
+    error = np.abs(np.interp(energies, tt.x, tt.p) - reference)
+    assert error.max() < 1.5e-3 * reference.max()
+
+
+@pytest.mark.parametrize("temperature", [1e4, 5e4])
+def test_tt_spectrum_matches_nesst(temperature):
+    """At lower temperatures the NeSST spectrum has numerical noise below 1 MeV"""
+    tt = _tt_tabular(temperature, {"T": 1.0})
+    energies = np.linspace(tt.x[0], tt.x[-1], 20001)
     reference = nst.dNdE_TT(energies, temperature)
-    scale = tt.p.max() / reference.max()
-    error = np.abs(np.interp(energies, tt.x, tt.p) / scale - reference)
-    assert error.max() < tolerance * reference.max()
+    error = np.abs(np.interp(energies, tt.x, tt.p) - reference)
+    assert error.max() < 1e-2 * reference.max()
 
 
 def test_d_only_fuel_does_not_build_tt_grid(monkeypatch):
@@ -151,20 +154,25 @@ def test_mixture_weights_match_neutron_yields(temperature, tritium_fraction):
     assert weights / weights.sum() == pytest.approx(yields / yields.sum(), rel=1e-3)
 
 
-def test_tt_left_out_when_its_yield_is_zero():
-    """The T+T reactivity is zero at 50 eV, so only DD and DT are in the mixture"""
-    mixture = get_neutron_energy_distribution(50.0, {"D": 0.5, "T": 0.5})
-    assert len(mixture.distribution) == 2
+def test_tt_share_has_no_step_at_low_temperature():
+    """The T+T reactivity table starts at 100 eV, below that it is extrapolated"""
+    fuel = {"D": 0.001, "T": 0.999}
+    shares = [
+        get_neutron_energy_distribution(temperature, fuel).probability[2]
+        for temperature in (99.0, 101.0)
+    ]
+    assert shares[0] > 0.3
+    assert shares[0] == pytest.approx(shares[1], rel=0.05)
 
 
 @pytest.mark.parametrize(
-    "reaction, reactants, recoil",
+    "index, reactants, recoil",
     [
-        ("DD", ("deuteron", "deuteron"), "helion"),
-        ("DT", ("deuteron", "triton"), "alpha particle"),
+        (0, ("deuteron", "deuteron"), "helion"),
+        (1, ("deuteron", "triton"), "alpha particle"),
     ],
 )
-def test_neutron_energy_at_zero_temperature(reaction, reactants, recoil):
+def test_neutron_energy_at_low_temperature(index, reactants, recoil):
     """The mean tends to the energy from relativistic two body kinematics"""
 
     def mass(name):
@@ -172,5 +180,6 @@ def test_neutron_energy_at_zero_temperature(reaction, reactants, recoil):
 
     total, neutron = sum(mass(name) for name in reactants), mass("neutron")
     expected = (total**2 + neutron**2 - mass(recoil) ** 2) / (2 * total) - neutron
-    # the thermal shift at 1e-3 eV is below 1 eV
-    assert neutron_energy_mean(1e-3, reaction) == pytest.approx(expected, abs=1)
+    mixture = get_neutron_energy_distribution(1.0, {"D": 0.5, "T": 0.5})
+    # the thermal shift at 1 eV is about 50 eV
+    assert mixture.distribution[index].mean_value == pytest.approx(expected, abs=100)

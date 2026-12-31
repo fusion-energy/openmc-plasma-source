@@ -774,6 +774,7 @@ def test_volume_and_fusion_power_of_uniform_plasma(
     """For uniform density and temperature the returned plasma volume matches
     the last closed surface, and the fusion power is that volume times the sum
     over reactions of reaction rate density times energy released."""
+    from fusion_neutron_utils import reactivity
     from NeSST.spectral_model import reac_DD, reac_DT, reac_TT
 
     args = _uniform_args(
@@ -789,12 +790,13 @@ def test_volume_and_fusion_power_of_uniform_plasma(
     n_d = args["ion_density_centre"] * fuel.get("D", 0.0)
     n_t = args["ion_density_centre"] * fuel.get("T", 0.0)
     mev_to_j = 1.602176634e-13
-    # W m^-3. reac_DD is the D(d,n)He3 branch only, and each of those comes
-    # with an equally likely D(d,p)T reaction, so it carries 3.27 + 4.03 MeV.
+    # W m^-3. reac_DD is the D(d,n)He3 branch only. The D(d,p)T branch gives no
+    # neutrons but does give power
+    reac_DDp = reactivity(temperature, reaction="D+D=p+T")
     power_density = mev_to_j * (
-        n_d * n_t * reac_DT(temperature) * 17.6
-        + 0.5 * n_d**2 * reac_DD(temperature) * (3.27 + 4.03)
-        + 0.5 * n_t**2 * reac_TT(temperature) * 11.3
+        n_d * n_t * reac_DT(temperature) * 17.589
+        + 0.5 * n_d**2 * (reac_DD(temperature) * 3.269 + reac_DDp * 4.033)
+        + 0.5 * n_t**2 * reac_TT(temperature) * 11.332
     )
 
     make_source = tokamak_source(**args)
