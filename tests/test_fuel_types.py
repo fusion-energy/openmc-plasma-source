@@ -1,12 +1,14 @@
 import NeSST as nst
 import numpy as np
 import pytest
+import scipy.constants as sc
 from NeSST.spectral_model import reac_DD, reac_DT, reac_TT
 
 from openmc_plasma_source import (
     get_neutron_energy_distribution,
     get_reactions_from_fuel,
 )
+from openmc_plasma_source.fuel_types import neutron_energy_mean
 
 
 @pytest.mark.parametrize(
@@ -153,3 +155,22 @@ def test_tt_left_out_when_its_yield_is_zero():
     """The T+T reactivity is zero at 50 eV, so only DD and DT are in the mixture"""
     mixture = get_neutron_energy_distribution(50.0, {"D": 0.5, "T": 0.5})
     assert len(mixture.distribution) == 2
+
+
+@pytest.mark.parametrize(
+    "reaction, reactants, recoil",
+    [
+        ("DD", ("deuteron", "deuteron"), "helion"),
+        ("DT", ("deuteron", "triton"), "alpha particle"),
+    ],
+)
+def test_neutron_energy_at_zero_temperature(reaction, reactants, recoil):
+    """The mean tends to the energy from relativistic two body kinematics"""
+
+    def mass(name):
+        return sc.value(f"{name} mass energy equivalent in MeV") * 1e6
+
+    total, neutron = sum(mass(name) for name in reactants), mass("neutron")
+    expected = (total**2 + neutron**2 - mass(recoil) ** 2) / (2 * total) - neutron
+    # the thermal shift at 1e-3 eV is below 1 eV
+    assert neutron_energy_mean(1e-3, reaction) == pytest.approx(expected, abs=1)
