@@ -9,6 +9,11 @@ on:
 jobs:
   testing:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # the versions that conda-forge builds the current OpenMC release for
+        python-version: ["3.12", "3.13", "3.14"]
     steps:
       - name: checkout actions
         uses: actions/checkout@v4
@@ -19,6 +24,7 @@ jobs:
           activate-environment: ci-env
           miniforge-version: 26.9.4-2
           channels: conda-forge
+          python-version: ${{ matrix.python-version }}
 
       - name: install dependencies
         shell: bash -l {0}
