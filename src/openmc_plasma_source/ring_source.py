@@ -24,13 +24,13 @@ def fusion_ring_source(
     which guarantees the source cannot overlap with itself.
 
     Args:
-        radius: the inner radius of the ring source, in metres
+        radius: the radius of the ring (cm)
         start_angle: the toroidal angle at which the ring source starts, in
             radians. Must be between -2 * np.pi and 2 * np.pi.
         rotation_angle: the toroidal extent of the ring source, in radians.
             Must be between -2 * np.pi and 2 * np.pi. A negative value extends
             the source in the opposite direction from start_angle.
-        z_placement: Location of the ring source (m). Defaults to 0.
+        z_placement: Height of the ring above Z = 0 (cm)
         temperature: Temperature of the source (eV).
         fuel: Isotopes as keys and atom fractions as values
 
