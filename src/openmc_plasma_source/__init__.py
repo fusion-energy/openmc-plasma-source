@@ -14,4 +14,10 @@ __all__ = ["__version__"]
 from .fuel_types import get_neutron_energy_distribution, get_reactions_from_fuel
 from .point_source import fusion_point_source
 from .ring_source import fusion_ring_source
+from .stellarator_source import (
+    StellaratorShape,
+    StellaratorSource,
+    rotating_ellipse,
+    stellarator_source,
+)
 from .tokamak_source import *
