@@ -80,6 +80,9 @@ for case in cases:
                 "size": 1.5,
                 "color": energy,
                 "colorscale": "Inferno",
+                "cmin": 13,
+                "cmax": 15,
+                "colorbar": {"title": "Energy (MeV)", "x": -0.1},
                 "opacity": 0.5,
             },
             name=case["label"],
@@ -104,16 +107,21 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-fig = plt.figure(figsize=(13, 5))
+fig = plt.figure(figsize=(13, 5.5))
+axes = []
 for col, case in enumerate(cases):
     x, y, z, energy = sample_points(case["start_angle"], case["rotation_angle"])
     ax = fig.add_subplot(1, 2, col + 1, projection="3d")
-    ax.scatter(x, y, z, c=energy, cmap="inferno", s=1, alpha=0.4)
+    points = ax.scatter(x, y, z, c=energy, cmap="inferno", s=1, vmin=13, vmax=15)
+    ax.set_aspect("equal")
+    ax.locator_params(nbins=5)
+    axes.append(ax)
     ax.set_xlabel("x (cm)")
     ax.set_ylabel("y (cm)")
     ax.set_zlabel("z (cm)")
     ax.set_title(case["label"])
     ax.view_init(elev=35, azim=-50)
 fig.suptitle("tokamak_source neutron emission")
+fig.colorbar(points, ax=axes, label="Energy (MeV)", shrink=0.7, extend="both")
 fig.savefig("tokamak_source.png", dpi=120, bbox_inches="tight")
 print("wrote tokamak_source.png")
