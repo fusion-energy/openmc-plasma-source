@@ -20,8 +20,7 @@ def fusion_point_source(
     Resulting source will have an energy distribution according to the fuel composition.
 
     Args:
-        coordinate: Location of the point source.
-            Each component is measured in metres.
+        coordinate: Location of the point source, x, y and z (cm)
         temperature: Temperature of the source (eV).
         fuel: Isotopes as keys and atom fractions as values
 
