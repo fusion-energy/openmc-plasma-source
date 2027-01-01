@@ -140,6 +140,23 @@ shape = StellaratorShape(
 )
 ```
 
+### Same Neutrons in Another Code
+
+To compare OpenMC with another code, both can start from the same neutrons.
+`plasma_file_source` samples them from the plasma of a tokamak or stellarator source
+with [fusion_neutron_utils](https://github.com/fusion-energy/fusion_neutron_utils),
+which has no dependency on OpenMC, and writes them to a file:
+
+```python
+from openmc_plasma_source import plasma_file_source
+
+my_source = plasma_file_source(
+    plasma=make_source.plasma,
+    path="neutrons.h5",
+    num_neutrons=1_000_000,
+)
+```
+
 ### Ring Source
 
 
