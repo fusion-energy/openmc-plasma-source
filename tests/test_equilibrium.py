@@ -107,9 +107,9 @@ def test_vmec_equilibrium(shape, file_format, tmp_path):
 def test_other_files_are_refused(tmp_path):
     with h5py.File(tmp_path / "other.h5", "w") as file:
         file["something"] = 1.0
-    with pytest.raises(ValueError, match="not a VMEC wout file"):
+    with pytest.raises(ValueError, match="not a wout file of VMEC"):
         shape_from_vmec(tmp_path / "other.h5")
-    with pytest.raises(ValueError, match="not a DESC output file"):
+    with pytest.raises(ValueError, match="not an output file of DESC"):
         shape_from_desc(tmp_path / "other.h5")
     with pytest.raises(OSError):
         shape_from_desc(tmp_path / "missing.h5")
