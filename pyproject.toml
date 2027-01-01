@@ -33,6 +33,7 @@ dependencies = [
 ]
 
 [project.urls]
+"Documentation" = "https://fusion-energy.github.io/openmc-plasma-source/"
 "Homepage" = "https://github.com/fusion-energy/openmc-plasma-source"
 "Bug Tracker" = "https://github.com/fusion-energy/openmc-plasma-source/issues"
 
@@ -47,6 +48,13 @@ tests = [
     "NeSST>=1.1.0",
     "scipy",
     "openmc_source_plotter"
+]
+docs = [
+    "sphinx",
+    "myst-nb",
+    "sphinx-book-theme",
+    "sphinx-copybutton",
+    "sphinx-design",
 ]
 
 [tool.setuptools]

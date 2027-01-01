@@ -1,0 +1,57 @@
+name: docs
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+    tags:
+      - "*"
+
+permissions:
+  contents: write
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the version comes from the tags
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # The pages run their code. The stellarator ones need OpenMC 0.16.1, which is
+      # from wheels of the development version until it is released.
+      - name: Install OpenMC and the package
+        run: |
+          pip install --extra-index-url https://shimwell.github.io/wheels openmc
+          pip install .[docs]
+
+      - name: Build the pages, with warnings as errors
+        run: python -m sphinx -W --keep-going -b html docs site/dev
+
+      # A release gets a folder of its own and becomes the stable version
+      - name: Sort the pages by version
+        if: github.event_name == 'push'
+        run: |
+          front=dev
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            cp -r site/dev "site/$GITHUB_REF_NAME"
+            mv site/dev site/stable
+          fi
+          if [ -d site/stable ] || git ls-tree --name-only origin/gh-pages 2>/dev/null | grep -qx stable; then
+            front=stable
+          fi
+          echo "<meta http-equiv=\"refresh\" content=\"0; url=$front/\">" > site/index.html
+
+      - name: Publish on GitHub Pages
+        if: github.event_name == 'push'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: site
+          keep_files: true

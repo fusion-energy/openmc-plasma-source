@@ -12,7 +12,16 @@ from .plasma import plasma_tables, require_openmc
 
 @dataclass
 class StellaratorSource:
-    """Result of creating a stellarator source and its derived metadata."""
+    """
+    What stellarator_source returns
+
+    Attributes:
+        source: The source for the settings of an OpenMC model
+        plasma_volume: Volume of the plasma (m3)
+        fusion_power: Fusion power of the plasma (MW)
+        plasma: The plasma in fusion_neutron_utils, for plasma_file_source. It also
+            has the neutrons per second of each reaction, in neutron_rates.
+    """
 
     source: "openmc.StellaratorSource"
     plasma_volume: float
@@ -106,7 +115,8 @@ def stellarator_source(
     profiles are those of tokamak_source, with rho for the minor radius over that of
     the plasma.
 
-    Usage:
+    For example::
+
         shape = rotating_ellipse(1000, 150, elongation=2, num_field_periods=5)
         make_source = stellarator_source(shape, **plasma_prms)
         my_settings = openmc.Settings()
@@ -132,9 +142,10 @@ def stellarator_source(
 
     Returns:
         A StellaratorSource containing the openmc.StellaratorSource, plasma volume in
-        m^3, and total fusion power in MW. The strength of the source is the neutron
-        emission rate of the plasma in neutrons per second, which can be used to
-        normalise tallies. Its plasma is for plasma_file_source.
+        m^3, and total fusion power in MW. The strength of the source is the
+        neutron emission rate of the plasma in neutrons per second. OpenMC multiplies
+        its tallies by it, so they are per second. Its plasma is for
+        plasma_file_source.
     """
     require_openmc("StellaratorSource", "0.16.1")
     cv.check_type("shape", shape, StellaratorShape)
