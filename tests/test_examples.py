@@ -16,7 +16,8 @@ RUNNER = """
 import runpy, sys
 import plotly.io
 plotly.io.show = lambda figure, *args, **kwargs: figure.to_json()
-runpy.run_path(sys.argv[1], run_name="__main__")
+sys.argv = sys.argv[1:]  # as if the script was started on its own
+runpy.run_path(sys.argv[0], run_name="__main__")
 """
 HAS_STELLARATOR = hasattr(openmc, "StellaratorSource")
 

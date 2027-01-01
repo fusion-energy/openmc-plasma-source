@@ -20,7 +20,9 @@ pip install openmc_plasma_source
 
 OpenMC is installed [separately](https://docs.openmc.org/en/stable/quickinstall.html). The tokamak source needs version 0.16.0 or newer and the stellarator source 0.16.1, which is the development version until that is released.
 
-## Example
+## Examples
+
+### Tokamak
 
 ```python
 from openmc_plasma_source import tokamak_source
@@ -47,6 +49,50 @@ result = tokamak_source(
 my_source = result.source  # an openmc.TokamakSource, for openmc.Settings
 print(result.fusion_power)  # MW
 ```
+
+### Stellarator
+
+```python
+from openmc_plasma_source import rotating_ellipse, stellarator_source
+
+# the simplest stellarator: an ellipse that turns around the axis
+shape = rotating_ellipse(
+    major_radius=1000,  # cm
+    minor_radius=200,
+    elongation=3,
+    num_field_periods=5,
+)
+result = stellarator_source(
+    shape=shape,
+    mode="H",
+    pedestal_rho=0.8,
+    ion_density_centre=1.09e20,  # m-3
+    ion_density_peaking_factor=1,
+    ion_density_pedestal=1.09e20,
+    ion_density_separatrix=3e19,
+    ion_temperature_centre=45.9e3,  # eV
+    ion_temperature_peaking_factor=8.06,
+    ion_temperature_beta=6,
+    ion_temperature_pedestal=6.09e3,
+    ion_temperature_separatrix=0.1e3,
+    fuel={"D": 0.5, "T": 0.5},
+)
+my_source = result.source  # an openmc.StellaratorSource, for openmc.Settings
+print(result.fusion_power)  # MW
+```
+
+![Birth positions and energies of the neutrons of this stellarator](https://raw.githubusercontent.com/fusion-energy/openmc-plasma-source/main/examples/stellarator_source.png)
+
+For a real design, take the shape from the file of an equilibrium. VMEC, VMEC++ and DESC do not have to be installed:
+
+```python
+from openmc_plasma_source import shape_from_desc, shape_from_vmec
+
+shape = shape_from_vmec("wout_plasma.nc")
+shape = shape_from_desc("plasma_output.h5")
+```
+
+The [stellarator page](https://fusion-energy.github.io/openmc-plasma-source/stable/sources/stellarator.html) has more, and the [examples](https://fusion-energy.github.io/openmc-plasma-source/stable/examples.html) are complete scripts that run OpenMC.
 
 ## Why use it
 
