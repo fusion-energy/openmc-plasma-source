@@ -30,7 +30,7 @@ PLASMA = dict(
     minor_radius=292.258,
     pedestal_radius=0.8 * 292.258,
     mode="H",
-    shafranov_factor=0.44789,
+    shafranov_factor=44.789,
     triangularity=0.270,
     fuel={"D": 0.5, "T": 0.5},
 )
