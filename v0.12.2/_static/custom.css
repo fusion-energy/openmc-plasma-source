@@ -1,0 +1,9 @@
+/* The diagram of the front page, in the colours of the light or dark theme */
+.flow { width: 100%; height: auto; margin: 1rem 0 1.5rem; }
+.flow text { fill: var(--pst-color-text-base); font: 14px var(--pst-font-family-base, sans-serif); }
+.flow .name { font-weight: 600; font-size: 15px; }
+.flow .small { fill: var(--pst-color-text-muted); font-size: 12.5px; }
+.flow rect { fill: var(--pst-color-surface); stroke: var(--pst-color-border); }
+.flow .main { stroke: var(--pst-color-primary); stroke-width: 2; }
+.flow path { stroke: var(--pst-color-text-muted); stroke-width: 1.5; fill: none; }
+.flow marker path { fill: var(--pst-color-text-muted); stroke: none; }

@@ -1,0 +1,1276 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>API reference &#8212; openmc-plasma-source</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=743a30bd" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="_static/documentation_options.js?v=456b3e8b"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="Examples" href="examples.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.12.2" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">openmc-plasma-source</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Sources</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="sources/tokamak.html">Tokamak</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sources/stellarator.html">Stellarator</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sources/ring_and_point.html">Ring and point</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sources/file.html">Neutrons in a file</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Physics</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="energies.html">Neutron energies</a></li>
+<li class="toctree-l1"><a class="reference internal" href="openmc.html">What OpenMC gets</a></li>
+<li class="toctree-l1"><a class="reference internal" href="shared_physics.html">The same physics in yamc</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">API reference</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/fusion-energy/openmc-plasma-source" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/fusion-energy/openmc-plasma-source/issues/new?title=Issue%20on%20page%20%2Fapi.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/api.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>API reference</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sources">Sources</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.tokamak_source"><code class="docutils literal notranslate"><span class="pre">tokamak_source()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.TokamakSource"><code class="docutils literal notranslate"><span class="pre">TokamakSource</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.TokamakSource.source"><code class="docutils literal notranslate"><span class="pre">TokamakSource.source</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.TokamakSource.plasma_volume"><code class="docutils literal notranslate"><span class="pre">TokamakSource.plasma_volume</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.TokamakSource.fusion_power"><code class="docutils literal notranslate"><span class="pre">TokamakSource.fusion_power</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.TokamakSource.plasma"><code class="docutils literal notranslate"><span class="pre">TokamakSource.plasma</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.stellarator_source"><code class="docutils literal notranslate"><span class="pre">stellarator_source()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorSource"><code class="docutils literal notranslate"><span class="pre">StellaratorSource</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorSource.source"><code class="docutils literal notranslate"><span class="pre">StellaratorSource.source</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorSource.plasma_volume"><code class="docutils literal notranslate"><span class="pre">StellaratorSource.plasma_volume</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorSource.fusion_power"><code class="docutils literal notranslate"><span class="pre">StellaratorSource.fusion_power</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorSource.plasma"><code class="docutils literal notranslate"><span class="pre">StellaratorSource.plasma</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.fusion_ring_source"><code class="docutils literal notranslate"><span class="pre">fusion_ring_source()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.fusion_point_source"><code class="docutils literal notranslate"><span class="pre">fusion_point_source()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.plasma_file_source"><code class="docutils literal notranslate"><span class="pre">plasma_file_source()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stellarator-shapes">Stellarator shapes</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.rotating_ellipse"><code class="docutils literal notranslate"><span class="pre">rotating_ellipse()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.shape_from_vmec"><code class="docutils literal notranslate"><span class="pre">shape_from_vmec()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.shape_from_desc"><code class="docutils literal notranslate"><span class="pre">shape_from_desc()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape"><code class="docutils literal notranslate"><span class="pre">StellaratorShape</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.fit_error"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.fit_error</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.from_desc_file"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.from_desc_file()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.from_vmec"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.from_vmec()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.from_vmec_file"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.from_vmec_file()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.num_field_periods"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.num_field_periods</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.r_lmn"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.r_lmn</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.r_modes"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.r_modes</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.surface_modes"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.surface_modes()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.volume"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.volume</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.z_lmn"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.z_lmn</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.z_modes"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.z_modes</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#neutron-energies">Neutron energies</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.get_neutron_energy_distribution"><code class="docutils literal notranslate"><span class="pre">get_neutron_energy_distribution()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.get_reactions_from_fuel"><code class="docutils literal notranslate"><span class="pre">get_reactions_from_fuel()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tokamak-plasma">Tokamak plasma</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.tokamak_ion_density"><code class="docutils literal notranslate"><span class="pre">tokamak_ion_density()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.tokamak_ion_temperature"><code class="docutils literal notranslate"><span class="pre">tokamak_ion_temperature()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.tokamak_neutron_source_density"><code class="docutils literal notranslate"><span class="pre">tokamak_neutron_source_density()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.tokamak_reaction_rate"><code class="docutils literal notranslate"><span class="pre">tokamak_reaction_rate()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.tokamak_convert_a_alpha_to_R_Z"><code class="docutils literal notranslate"><span class="pre">tokamak_convert_a_alpha_to_R_Z()</span></code></a></li>
+</ul>
+</li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="api-reference">
+<h1>API reference<a class="headerlink" href="#api-reference" title="Link to this heading">#</a></h1>
+<p>Everything here can be imported from <code class="docutils literal notranslate"><span class="pre">openmc_plasma_source</span></code>. Lengths are in cm, densities in
+m<sup>-3</sup>, temperatures in eV and angles in radians, unless a function says otherwise.</p>
+<section id="sources">
+<h2>Sources<a class="headerlink" href="#sources" title="Link to this heading">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="openmc_plasma_source.tokamak_source">
+<span class="sig-prename descclassname"><span class="pre">openmc_plasma_source.</span></span><span class="sig-name descname"><span class="pre">tokamak_source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">major_radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">minor_radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">elongation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">triangularity</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_density_centre</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_density_peaking_factor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_density_pedestal</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_density_separatrix</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_temperature_centre</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_temperature_peaking_factor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_temperature_beta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_temperature_pedestal</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_temperature_separatrix</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pedestal_radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shafranov_factor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_angle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rotation_angle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">6.283185307179586</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fuel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{'D':</span> <span class="pre">0.5,</span> <span class="pre">'T':</span> <span class="pre">0.5}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vertical_shift</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/openmc_plasma_source/tokamak_source.html#tokamak_source"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#openmc_plasma_source.tokamak_source" title="Link to this definition">#</a></dt>
+<dd><p>Creates an openmc.TokamakSource, which needs OpenMC 0.16.0 or newer.</p>
+<p>OpenMC samples positions along the flux surfaces of the plasma. The neutron
+emission density and the energy distribution of the neutrons at 201 radii are
+calculated here from the ion density, ion temperature and fuel with
+fusion_neutron_utils. The model of the plasma is that of Fausser et al, ‘Tokamak
+D-T neutron source models for different plasma physics confinement modes’, Fus.
+Eng. and Design, <a class="reference external" href="https://doi.org/10.1016/j.fusengdes.2012.02.025">https://doi.org/10.1016/j.fusengdes.2012.02.025</a></p>
+<p>For example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make_source</span> <span class="o">=</span> <span class="n">tokamak_source</span><span class="p">(</span><span class="o">**</span><span class="n">plasma_prms</span><span class="p">)</span>
+<span class="n">my_source</span> <span class="o">=</span> <span class="n">make_source</span><span class="o">.</span><span class="n">source</span>
+<span class="n">my_settings</span> <span class="o">=</span> <span class="n">openmc</span><span class="o">.</span><span class="n">Settings</span><span class="p">()</span>
+<span class="n">my_settings</span><span class="o">.</span><span class="n">source</span> <span class="o">=</span> <span class="p">[</span><span class="n">my_source</span><span class="p">]</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>major_radius</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Plasma major radius (cm)</p></li>
+<li><p><strong>minor_radius</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Plasma minor radius (cm)</p></li>
+<li><p><strong>elongation</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Plasma elongation (dimensionless)</p></li>
+<li><p><strong>triangularity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Plasma triangularity (dimensionless)</p></li>
+<li><p><strong>mode</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Confinement mode (“L”, “H”, “A”)</p></li>
+<li><p><strong>ion_density_centre</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion density at the plasma centre (m-3)</p></li>
+<li><p><strong>ion_density_peaking_factor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion density peaking factor
+(dimensionless, the exponent of the ion density in Fausser et al)</p></li>
+<li><p><strong>ion_density_pedestal</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion density at pedestal (m-3)</p></li>
+<li><p><strong>ion_density_separatrix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion density at separatrix (m-3)</p></li>
+<li><p><strong>ion_temperature_centre</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion temperature at the plasma
+centre (eV)</p></li>
+<li><p><strong>ion_temperature_peaking_factor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion temperature peaking
+factor (dimensionless, alpha_T in Fausser et al)</p></li>
+<li><p><strong>ion_temperature_beta</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion temperature beta exponent
+(dimensionless, beta_T in Fausser et al)</p></li>
+<li><p><strong>ion_temperature_pedestal</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion temperature at pedestal (eV)</p></li>
+<li><p><strong>ion_temperature_separatrix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion temperature at separatrix
+(eV)</p></li>
+<li><p><strong>pedestal_radius</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Minor radius at pedestal (cm)</p></li>
+<li><p><strong>shafranov_factor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Shafranov factor (cm), how far the magnetic axis is shifted
+outwards, esh in Fausser et al. From 0 to less than half of the minor radius.</p></li>
+<li><p><strong>start_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – The toroidal angle at which the plasma starts, in
+radians. Must be between -2*pi and 2*pi.</p></li>
+<li><p><strong>rotation_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – The toroidal extent of the plasma, in radians. Must
+be a non-zero value between -2*pi and 2*pi. A negative value
+extends the plasma in the opposite direction from start_angle.</p></li>
+<li><p><strong>fuel</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><em>Dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em>) – Isotopes as keys and atom fractions as values</p></li>
+<li><p><strong>vertical_shift</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Height of the plasma centre above Z = 0 (cm)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A TokamakSource containing the openmc.TokamakSource, plasma volume in
+m^3, and total fusion power in MW. The strength of the source is the
+neutron emission rate of the plasma in neutrons per second. OpenMC multiplies
+its tallies by it, so they are per second. Its plasma is for
+plasma_file_source.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#openmc_plasma_source.TokamakSource" title="openmc_plasma_source.tokamak_source.TokamakSource"><em>TokamakSource</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="openmc_plasma_source.TokamakSource">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">openmc_plasma_source.</span></span><span class="sig-name descname"><span class="pre">TokamakSource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plasma_volume</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fusion_power</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plasma</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/openmc_plasma_source/tokamak_source.html#TokamakSource"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#openmc_plasma_source.TokamakSource" title="Link to this definition">#</a></dt>
+<dd><p>What tokamak_source returns</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="openmc_plasma_source.TokamakSource.source">
+<span class="sig-name descname"><span class="pre">source</span></span><a class="headerlink" href="#openmc_plasma_source.TokamakSource.source" title="Link to this definition">#</a></dt>
+<dd><p>The source for the settings of an OpenMC model</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.openmc.org/en/stable/pythonapi/generated/openmc.TokamakSource.html#openmc.TokamakSource" title="(in OpenMC v0.16.0)">openmc.source.TokamakSource</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="openmc_plasma_source.TokamakSource.plasma_volume">
+<span class="sig-name descname"><span class="pre">plasma_volume</span></span><a class="headerlink" href="#openmc_plasma_source.TokamakSource.plasma_volume" title="Link to this definition">#</a></dt>
+<dd><p>Volume of the plasma (m3)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="openmc_plasma_source.TokamakSource.fusion_power">
+<span class="sig-name descname"><span class="pre">fusion_power</span></span><a class="headerlink" href="#openmc_plasma_source.TokamakSource.fusion_power" title="Link to this definition">#</a></dt>
+<dd><p>Fusion power of the plasma (MW)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="openmc_plasma_source.TokamakSource.plasma">
+<span class="sig-name descname"><span class="pre">plasma</span></span><a class="headerlink" href="#openmc_plasma_source.TokamakSource.plasma" title="Link to this definition">#</a></dt>
+<dd><p>The plasma in fusion_neutron_utils, for plasma_file_source. It also
+has the neutrons per second of each reaction, in neutron_rates.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>fusion_neutron_utils.fusion_neutron_utils.PlasmaSource</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="openmc_plasma_source.stellarator_source">
+<span class="sig-prename descclassname"><span class="pre">openmc_plasma_source.</span></span><span class="sig-name descname"><span class="pre">stellarator_source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shape</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_density_centre</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_density_peaking_factor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_density_pedestal</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_density_separatrix</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_temperature_centre</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_temperature_peaking_factor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_temperature_beta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_temperature_pedestal</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_temperature_separatrix</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pedestal_rho</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fuel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{'D':</span> <span class="pre">0.5,</span> <span class="pre">'T':</span> <span class="pre">0.5}</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/openmc_plasma_source/stellarator_source.html#stellarator_source"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#openmc_plasma_source.stellarator_source" title="Link to this definition">#</a></dt>
+<dd><p>Creates an openmc.StellaratorSource, which needs OpenMC 0.16.1 or newer.</p>
+<p>OpenMC samples positions along the flux surfaces of the plasma. The neutron
+emission density and the energy distribution of the neutrons at 201 values of
+rho, the square root of the normalised toroidal flux, are calculated here from
+the ion density, ion temperature and fuel with fusion_neutron_utils. The
+profiles are those of tokamak_source, with rho for the minor radius over that of
+the plasma.</p>
+<p>For example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">shape</span> <span class="o">=</span> <span class="n">rotating_ellipse</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="n">elongation</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">num_field_periods</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">make_source</span> <span class="o">=</span> <span class="n">stellarator_source</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="o">**</span><span class="n">plasma_prms</span><span class="p">)</span>
+<span class="n">my_settings</span> <span class="o">=</span> <span class="n">openmc</span><span class="o">.</span><span class="n">Settings</span><span class="p">()</span>
+<span class="n">my_settings</span><span class="o">.</span><span class="n">source</span> <span class="o">=</span> <span class="p">[</span><span class="n">make_source</span><span class="o">.</span><span class="n">source</span><span class="p">]</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>shape</strong> (<a class="reference internal" href="#openmc_plasma_source.StellaratorShape" title="fusion_neutron_utils.fusion_neutron_utils.StellaratorShape"><em>StellaratorShape</em></a>) – The shape of the plasma, from rotating_ellipse, from shape_from_vmec
+or shape_from_desc for the file of an equilibrium, or from
+StellaratorShape for Fourier-Zernike coefficients</p></li>
+<li><p><strong>mode</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Confinement mode (“L”, “H”, “A”)</p></li>
+<li><p><strong>ion_density_centre</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion density at the plasma centre (m-3)</p></li>
+<li><p><strong>ion_density_peaking_factor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion density peaking factor (dimensionless)</p></li>
+<li><p><strong>ion_density_pedestal</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion density at pedestal (m-3)</p></li>
+<li><p><strong>ion_density_separatrix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion density at the plasma boundary (m-3)</p></li>
+<li><p><strong>ion_temperature_centre</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion temperature at the plasma centre (eV)</p></li>
+<li><p><strong>ion_temperature_peaking_factor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion temperature peaking factor
+(dimensionless)</p></li>
+<li><p><strong>ion_temperature_beta</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion temperature beta exponent (dimensionless)</p></li>
+<li><p><strong>ion_temperature_pedestal</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion temperature at pedestal (eV)</p></li>
+<li><p><strong>ion_temperature_separatrix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion temperature at the plasma boundary (eV)</p></li>
+<li><p><strong>pedestal_rho</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – rho of the pedestal, between 0 and 1</p></li>
+<li><p><strong>fuel</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><em>Dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em>) – Isotopes as keys and atom fractions as values</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A StellaratorSource containing the openmc.StellaratorSource, plasma volume in
+m^3, and total fusion power in MW. The strength of the source is the
+neutron emission rate of the plasma in neutrons per second. OpenMC multiplies
+its tallies by it, so they are per second. Its plasma is for
+plasma_file_source.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#openmc_plasma_source.StellaratorSource" title="openmc_plasma_source.stellarator_source.StellaratorSource"><em>StellaratorSource</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="openmc_plasma_source.StellaratorSource">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">openmc_plasma_source.</span></span><span class="sig-name descname"><span class="pre">StellaratorSource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plasma_volume</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fusion_power</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plasma</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/openmc_plasma_source/stellarator_source.html#StellaratorSource"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#openmc_plasma_source.StellaratorSource" title="Link to this definition">#</a></dt>
+<dd><p>What stellarator_source returns</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="openmc_plasma_source.StellaratorSource.source">
+<span class="sig-name descname"><span class="pre">source</span></span><a class="headerlink" href="#openmc_plasma_source.StellaratorSource.source" title="Link to this definition">#</a></dt>
+<dd><p>The source for the settings of an OpenMC model</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>openmc.source.StellaratorSource</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="openmc_plasma_source.StellaratorSource.plasma_volume">
+<span class="sig-name descname"><span class="pre">plasma_volume</span></span><a class="headerlink" href="#openmc_plasma_source.StellaratorSource.plasma_volume" title="Link to this definition">#</a></dt>
+<dd><p>Volume of the plasma (m3)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="openmc_plasma_source.StellaratorSource.fusion_power">
+<span class="sig-name descname"><span class="pre">fusion_power</span></span><a class="headerlink" href="#openmc_plasma_source.StellaratorSource.fusion_power" title="Link to this definition">#</a></dt>
+<dd><p>Fusion power of the plasma (MW)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="openmc_plasma_source.StellaratorSource.plasma">
+<span class="sig-name descname"><span class="pre">plasma</span></span><a class="headerlink" href="#openmc_plasma_source.StellaratorSource.plasma" title="Link to this definition">#</a></dt>
+<dd><p>The plasma in fusion_neutron_utils, for plasma_file_source. It also
+has the neutrons per second of each reaction, in neutron_rates.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>fusion_neutron_utils.fusion_neutron_utils.PlasmaSource</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="openmc_plasma_source.fusion_ring_source">
+<span class="sig-prename descclassname"><span class="pre">openmc_plasma_source.</span></span><span class="sig-name descname"><span class="pre">fusion_ring_source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_angle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rotation_angle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">6.283185307179586</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_placement</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20000.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fuel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{'D':</span> <span class="pre">0.5,</span> <span class="pre">'T':</span> <span class="pre">0.5}</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/openmc_plasma_source/ring_source.html#fusion_ring_source"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#openmc_plasma_source.fusion_ring_source" title="Link to this definition">#</a></dt>
+<dd><p>Creates a list of openmc.IndependentSource objects in a ring shape.</p>
+<p>Useful for simulations where all the plasma parameters are not known and
+this simplified geometry will suffice. Resulting ring source will have an
+energy distribution according to the fuel composition. The ring spans the
+toroidal sector from <code class="docutils literal notranslate"><span class="pre">start_angle</span></code> to <code class="docutils literal notranslate"><span class="pre">start_angle</span> <span class="pre">+</span> <span class="pre">rotation_angle</span></code>,
+which guarantees the source cannot overlap with itself.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>radius</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – the radius of the ring (cm)</p></li>
+<li><p><strong>start_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – the toroidal angle at which the ring source starts, in
+radians. Must be between -2 * np.pi and 2 * np.pi.</p></li>
+<li><p><strong>rotation_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – the toroidal extent of the ring source, in radians.
+Must be between -2 * np.pi and 2 * np.pi. A negative value extends
+the source in the opposite direction from start_angle.</p></li>
+<li><p><strong>z_placement</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Height of the ring above Z = 0 (cm)</p></li>
+<li><p><strong>temperature</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Temperature of the source (eV).</p></li>
+<li><p><strong>fuel</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><em>Dict</em></a>) – Isotopes as keys and atom fractions as values</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A list of one openmc.IndependentSource instance.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><em>List</em></a>[<a class="reference external" href="https://docs.openmc.org/en/stable/pythonapi/generated/openmc.IndependentSource.html#openmc.IndependentSource" title="(in OpenMC v0.16.0)"><em>IndependentSource</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="openmc_plasma_source.fusion_point_source">
+<span class="sig-prename descclassname"><span class="pre">openmc_plasma_source.</span></span><span class="sig-name descname"><span class="pre">fusion_point_source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coordinate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20000.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fuel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{'D':</span> <span class="pre">0.5,</span> <span class="pre">'T':</span> <span class="pre">0.5}</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/openmc_plasma_source/point_source.html#fusion_point_source"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#openmc_plasma_source.fusion_point_source" title="Link to this definition">#</a></dt>
+<dd><p>Creates a list of openmc.IndependentSource objects representing a point source.
+Example uses: sealed-tube neutron generator, inertial confinement fusion source…</p>
+<p>Resulting source will have an energy distribution according to the fuel composition.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>coordinate</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><em>Tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em>) – Location of the point source, x, y and z (cm)</p></li>
+<li><p><strong>temperature</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Temperature of the source (eV).</p></li>
+<li><p><strong>fuel</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><em>Dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em>) – Isotopes as keys and atom fractions as values</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A list of one openmc.IndependentSource instance.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><em>List</em></a>[<a class="reference external" href="https://docs.openmc.org/en/stable/pythonapi/generated/openmc.IndependentSource.html#openmc.IndependentSource" title="(in OpenMC v0.16.0)"><em>IndependentSource</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="openmc_plasma_source.plasma_file_source">
+<span class="sig-prename descclassname"><span class="pre">openmc_plasma_source.</span></span><span class="sig-name descname"><span class="pre">plasma_file_source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">plasma</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_neutrons</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/openmc_plasma_source/file_source.html#plasma_file_source"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#openmc_plasma_source.plasma_file_source" title="Link to this definition">#</a></dt>
+<dd><p>Samples neutrons with fusion_neutron_utils, writes them to a file and returns the
+OpenMC source that reads it.</p>
+<p>This is for comparing codes: each of them can start from the same neutrons, so
+that no difference comes from how they sample the plasma. OpenMC picks neutrons
+from the file at random, so the file should have at least as many as the
+simulation has particles. For other uses the source of tokamak_source or
+stellarator_source is better, as it has no limit on the number of neutrons.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>plasma</strong> (<em>PlasmaSource</em>) – The plasma of the result of tokamak_source or stellarator_source</p></li>
+<li><p><strong>path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>PathLike</em></a>) – The HDF5 file to write. A million neutrons take 84 MB.</p></li>
+<li><p><strong>num_neutrons</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – How many neutrons to sample</p></li>
+<li><p><strong>seed</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Seed of the random numbers</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The source, with the neutron rate of the plasma (neutrons/s) as its strength</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.openmc.org/en/stable/pythonapi/generated/openmc.FileSource.html#openmc.FileSource" title="(in OpenMC v0.16.0)"><em>FileSource</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="stellarator-shapes">
+<h2>Stellarator shapes<a class="headerlink" href="#stellarator-shapes" title="Link to this heading">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="openmc_plasma_source.rotating_ellipse">
+<span class="sig-prename descclassname"><span class="pre">openmc_plasma_source.</span></span><span class="sig-name descname"><span class="pre">rotating_ellipse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">major_radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">minor_radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">elongation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_field_periods</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/openmc_plasma_source/stellarator_source.html#rotating_ellipse"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#openmc_plasma_source.rotating_ellipse" title="Link to this definition">#</a></dt>
+<dd><p>The shape of a simple stellarator plasma: an ellipse that makes half a turn
+around a circular axis in each field period.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>major_radius</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Major radius of the plasma (cm)</p></li>
+<li><p><strong>minor_radius</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Mean minor radius of the plasma, the square root of the
+product of the two half axes of the ellipse (cm)</p></li>
+<li><p><strong>elongation</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Long axis of the ellipse over its short axis</p></li>
+<li><p><strong>num_field_periods</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of field periods</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The shape for stellarator_source</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#openmc_plasma_source.StellaratorShape" title="fusion_neutron_utils.fusion_neutron_utils.StellaratorShape"><em>StellaratorShape</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="openmc_plasma_source.shape_from_vmec">
+<span class="sig-prename descclassname"><span class="pre">openmc_plasma_source.</span></span><span class="sig-name descname"><span class="pre">shape_from_vmec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/openmc_plasma_source/equilibrium.html#shape_from_vmec"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#openmc_plasma_source.shape_from_vmec" title="Link to this definition">#</a></dt>
+<dd><p>The shape of a plasma from the wout file of VMEC or VMEC++. Neither needs to be
+installed.</p>
+<p>The shape is a smooth fit to the flux surfaces of the file. Its fit_error is the
+furthest that it is from them in cm.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>PathLike</em></a>) – The wout file, in any NetCDF format</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The shape for stellarator_source</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#openmc_plasma_source.StellaratorShape" title="fusion_neutron_utils.fusion_neutron_utils.StellaratorShape"><em>StellaratorShape</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="openmc_plasma_source.shape_from_desc">
+<span class="sig-prename descclassname"><span class="pre">openmc_plasma_source.</span></span><span class="sig-name descname"><span class="pre">shape_from_desc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/openmc_plasma_source/equilibrium.html#shape_from_desc"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#openmc_plasma_source.shape_from_desc" title="Link to this definition">#</a></dt>
+<dd><p>The shape of a plasma from an HDF5 output file of DESC, which does not need to be
+installed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>PathLike</em></a>) – The file, with one equilibrium or with the family that DESC solved on
+the way to the last one, which is used</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The shape for stellarator_source</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#openmc_plasma_source.StellaratorShape" title="fusion_neutron_utils.fusion_neutron_utils.StellaratorShape"><em>StellaratorShape</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="openmc_plasma_source.StellaratorShape">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">openmc_plasma_source.</span></span><span class="sig-name descname"><span class="pre">StellaratorShape</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">num_field_periods</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r_modes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r_lmn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_modes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_lmn</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#openmc_plasma_source.StellaratorShape" title="Link to this definition">#</a></dt>
+<dd><p>The shape of a stellarator plasma as a Fourier-Zernike series, in the
+conventions of the DESC equilibrium code.</p>
+<p>R and Z are each a sum of a coefficient, times the Zernike radial polynomial
+of degree l and order abs(m) in rho, which is 1 on the boundary, times
+cos(m theta) for m &gt;= 0 or sin(abs(m) theta) for m &lt; 0, times
+cos(n N phi) for n &gt;= 0 or sin(abs(n) N phi) for n &lt; 0. N is the number of
+field periods, rho is the square root of the normalised toroidal flux and phi is
+the toroidal angle. The R_lmn and Z_lmn of DESC, times 100 for cm, are
+these coefficients.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>num_field_periods</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of field periods.</p></li>
+<li><p><strong>r_modes</strong> (<em>array_like</em>) – The l, m and n of each term of R, one row per term.</p></li>
+<li><p><strong>r_lmn</strong> (<em>array_like</em>) – The coefficient of each term of R (cm).</p></li>
+<li><p><strong>z_modes</strong> (<em>array_like</em>) – The l, m and n of each term of Z, one row per term.</p></li>
+<li><p><strong>z_lmn</strong> (<em>array_like</em>) – The coefficient of each term of Z (cm).</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="openmc_plasma_source.StellaratorShape.fit_error">
+<span class="sig-name descname"><span class="pre">fit_error</span></span><a class="headerlink" href="#openmc_plasma_source.StellaratorShape.fit_error" title="Link to this definition">#</a></dt>
+<dd><p>For a shape from VMEC, the furthest it is from the surfaces it was fitted to
+(cm), otherwise None.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="openmc_plasma_source.StellaratorShape.from_desc_file">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_desc_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#openmc_plasma_source.StellaratorShape.from_desc_file" title="Link to this definition">#</a></dt>
+<dd><p>Read the shape from an output file of DESC, which does not need to be installed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a>) – The HDF5 file, with one equilibrium or with the family that DESC solved on
+the way to the last one, which is used.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The shape, with the coefficients of the file in cm.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#openmc_plasma_source.StellaratorShape" title="openmc_plasma_source.StellaratorShape">StellaratorShape</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="openmc_plasma_source.StellaratorShape.from_vmec">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_vmec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">num_field_periods</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rmnc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zmns</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rmns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zmnc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#openmc_plasma_source.StellaratorShape.from_vmec" title="Link to this definition">#</a></dt>
+<dd><p>Fit a shape to the flux surfaces of a VMEC equilibrium, given as the
+arrays of a wout file with the lengths in cm.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>num_field_periods</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of field periods, nfp in the file.</p></li>
+<li><p><strong>xm</strong> (<em>array_like</em>) – Poloidal mode numbers.</p></li>
+<li><p><strong>xn</strong> (<em>array_like</em>) – Toroidal mode numbers, which are multiples of num_field_periods.</p></li>
+<li><p><strong>rmnc</strong> (<em>array_like</em>) – Cosine coefficients of R (cm), one row per surface and one column per mode.</p></li>
+<li><p><strong>zmns</strong> (<em>array_like</em>) – Sine coefficients of Z (cm), like rmnc.</p></li>
+<li><p><strong>rmns</strong> (<em>array_like</em><em>, </em><em>optional</em>) – Sine coefficients of R (cm), for an equilibrium without stellarator symmetry.</p></li>
+<li><p><strong>zmnc</strong> (<em>array_like</em><em>, </em><em>optional</em>) – Cosine coefficients of Z (cm), for an equilibrium without stellarator symmetry.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The shape, with fit_error the furthest it is from the surfaces of the file.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#openmc_plasma_source.StellaratorShape" title="openmc_plasma_source.StellaratorShape">StellaratorShape</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="openmc_plasma_source.StellaratorShape.from_vmec_file">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_vmec_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#openmc_plasma_source.StellaratorShape.from_vmec_file" title="Link to this definition">#</a></dt>
+<dd><p>Read the shape from a wout file of VMEC or VMEC++, neither of which needs to be
+installed.</p>
+<p>The shape is a smooth fit to the flux surfaces of the file, as from_vmec makes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a>) – The wout file, in any NetCDF format.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The shape, with fit_error the furthest it is from the surfaces of the file.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#openmc_plasma_source.StellaratorShape" title="openmc_plasma_source.StellaratorShape">StellaratorShape</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="openmc_plasma_source.StellaratorShape.num_field_periods">
+<span class="sig-name descname"><span class="pre">num_field_periods</span></span><a class="headerlink" href="#openmc_plasma_source.StellaratorShape.num_field_periods" title="Link to this definition">#</a></dt>
+<dd><p>Number of field periods.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="openmc_plasma_source.StellaratorShape.r_lmn">
+<span class="sig-name descname"><span class="pre">r_lmn</span></span><a class="headerlink" href="#openmc_plasma_source.StellaratorShape.r_lmn" title="Link to this definition">#</a></dt>
+<dd><p>The coefficient of each term of R (cm).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="openmc_plasma_source.StellaratorShape.r_modes">
+<span class="sig-name descname"><span class="pre">r_modes</span></span><a class="headerlink" href="#openmc_plasma_source.StellaratorShape.r_modes" title="Link to this definition">#</a></dt>
+<dd><p>The l, m and n of each term of R.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="openmc_plasma_source.StellaratorShape.surface_modes">
+<span class="sig-name descname"><span class="pre">surface_modes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rho</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#openmc_plasma_source.StellaratorShape.surface_modes" title="Link to this definition">#</a></dt>
+<dd><p>The flux surface at rho as a Fourier series in the poloidal and toroidal
+angles.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The m and n of each term of R, one row per term, then their coefficients
+(cm), then the same for Z. Negative m and n are for sines, as in the
+shape.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray, numpy.ndarray]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="openmc_plasma_source.StellaratorShape.volume">
+<span class="sig-name descname"><span class="pre">volume</span></span><a class="headerlink" href="#openmc_plasma_source.StellaratorShape.volume" title="Link to this definition">#</a></dt>
+<dd><p>Volume of the plasma (cm^3).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="openmc_plasma_source.StellaratorShape.z_lmn">
+<span class="sig-name descname"><span class="pre">z_lmn</span></span><a class="headerlink" href="#openmc_plasma_source.StellaratorShape.z_lmn" title="Link to this definition">#</a></dt>
+<dd><p>The coefficient of each term of Z (cm).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="openmc_plasma_source.StellaratorShape.z_modes">
+<span class="sig-name descname"><span class="pre">z_modes</span></span><a class="headerlink" href="#openmc_plasma_source.StellaratorShape.z_modes" title="Link to this definition">#</a></dt>
+<dd><p>The l, m and n of each term of Z.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="neutron-energies">
+<h2>Neutron energies<a class="headerlink" href="#neutron-energies" title="Link to this heading">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="openmc_plasma_source.get_neutron_energy_distribution">
+<span class="sig-prename descclassname"><span class="pre">openmc_plasma_source.</span></span><span class="sig-name descname"><span class="pre">get_neutron_energy_distribution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ion_temperature</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fuel</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/openmc_plasma_source/fuel_types.html#get_neutron_energy_distribution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#openmc_plasma_source.get_neutron_energy_distribution" title="Link to this definition">#</a></dt>
+<dd><p>Finds the energy distribution and their relative strengths.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ion_temperature</strong> (<em>temperature</em><em> of </em><em>plasma ions in eV</em>)</p></li>
+<li><p><strong>fuel</strong> (<em>isotopes as keys and atom fractions as values</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>energy distribution</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="openmc_plasma_source.get_reactions_from_fuel">
+<span class="sig-prename descclassname"><span class="pre">openmc_plasma_source.</span></span><span class="sig-name descname"><span class="pre">get_reactions_from_fuel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fuel</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/openmc_plasma_source/fuel_types.html#get_reactions_from_fuel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#openmc_plasma_source.get_reactions_from_fuel" title="Link to this definition">#</a></dt>
+<dd><dl class="field-list simple">
+</dl>
+</dd></dl>
+
+</section>
+<section id="tokamak-plasma">
+<span id="id1"></span><h2>Tokamak plasma<a class="headerlink" href="#tokamak-plasma" title="Link to this heading">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="openmc_plasma_source.tokamak_ion_density">
+<span class="sig-prename descclassname"><span class="pre">openmc_plasma_source.</span></span><span class="sig-name descname"><span class="pre">tokamak_ion_density</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_density_centre</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_density_peaking_factor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_density_pedestal</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">minor_radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pedestal_radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_density_separatrix</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/openmc_plasma_source/tokamak_source.html#tokamak_ion_density"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#openmc_plasma_source.tokamak_ion_density" title="Link to this definition">#</a></dt>
+<dd><p>Computes the ion density at a given position. The ion density is
+only dependent on the minor radius.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mode</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Confinement mode (“L”, “H”, “A”)</p></li>
+<li><p><strong>ion_density_centre</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion density at the plasma centre (m-3)</p></li>
+<li><p><strong>ion_density_peaking_factor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion density peaking factor
+(dimensionless, the exponent of the ion density in Fausser et al)</p></li>
+<li><p><strong>ion_density_pedestal</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion density at pedestal (m-3)</p></li>
+<li><p><strong>minor_radius</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Plasma minor radius (cm)</p></li>
+<li><p><strong>pedestal_radius</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Minor radius at pedestal (cm)</p></li>
+<li><p><strong>ion_density_separatrix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion density at separatrix (m-3)</p></li>
+<li><p><strong>r</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>NDArray</em>) – Local minor radius (cm)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>ion density (m-3)</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>NDArray</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="openmc_plasma_source.tokamak_ion_temperature">
+<span class="sig-prename descclassname"><span class="pre">openmc_plasma_source.</span></span><span class="sig-name descname"><span class="pre">tokamak_ion_temperature</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">r</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pedestal_radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_temperature_pedestal</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_temperature_centre</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_temperature_beta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_temperature_peaking_factor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_temperature_separatrix</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">minor_radius</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/openmc_plasma_source/tokamak_source.html#tokamak_ion_temperature"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#openmc_plasma_source.tokamak_ion_temperature" title="Link to this definition">#</a></dt>
+<dd><p>Computes the ion temperature at a given position. The ion
+temperature is only dependent on the minor radius.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>NDArray</em>) – Local minor radius (cm)</p></li>
+<li><p><strong>mode</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Confinement mode (“L”, “H”, “A”)</p></li>
+<li><p><strong>pedestal_radius</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Minor radius at pedestal (cm)</p></li>
+<li><p><strong>ion_temperature_pedestal</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion temperature at pedestal (keV)</p></li>
+<li><p><strong>ion_temperature_centre</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion temperature at the plasma
+centre (keV)</p></li>
+<li><p><strong>ion_temperature_beta</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion temperature beta exponent
+(dimensionless)</p></li>
+<li><p><strong>ion_temperature_peaking_factor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion temperature peaking
+factor (dimensionless)</p></li>
+<li><p><strong>ion_temperature_separatrix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Ion temperature at separatrix
+(keV)</p></li>
+<li><p><strong>minor_radius</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Plasma minor radius (cm)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>ion temperature (eV)</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>NDArray</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="openmc_plasma_source.tokamak_neutron_source_density">
+<span class="sig-prename descclassname"><span class="pre">openmc_plasma_source.</span></span><span class="sig-name descname"><span class="pre">tokamak_neutron_source_density</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ion_density</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_temperature</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reaction</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/openmc_plasma_source/tokamak_source.html#tokamak_neutron_source_density"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#openmc_plasma_source.tokamak_neutron_source_density" title="Link to this definition">#</a></dt>
+<dd><p>Computes the neutron source density given ion density and ion
+temperature. T+T gives two neutrons per reaction, D+T and D+D give one.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ion_density</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>NDArray</em>) – Product of the densities of the two reacting ions (m-6),
+halved if they are the same isotope, e.g. 0.5 * n_D**2 for ‘DD’
+and n_D * n_T for ‘DT’</p></li>
+<li><p><strong>ion_temperature</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>NDArray</em>) – Ion temperature (eV)</p></li>
+<li><p><strong>reaction</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The fusion reaction to consider, one of ‘DD’, ‘DT’ or ‘TT’</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Neutron source density (neutron/s/m3)</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>NDArray</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="openmc_plasma_source.tokamak_reaction_rate">
+<span class="sig-prename descclassname"><span class="pre">openmc_plasma_source.</span></span><span class="sig-name descname"><span class="pre">tokamak_reaction_rate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ion_density</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion_temperature</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reaction</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/openmc_plasma_source/tokamak_source.html#tokamak_reaction_rate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#openmc_plasma_source.tokamak_reaction_rate" title="Link to this definition">#</a></dt>
+<dd><p>Compute the fusion reaction rate density for a reaction.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ion_density</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>NDArray</em>) – Product of the densities of the two reacting ions (m-6),
+halved if they are the same isotope.</p></li>
+<li><p><strong>ion_temperature</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>NDArray</em>) – Ion temperature (eV).</p></li>
+<li><p><strong>reaction</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Fusion reaction, one of <code class="docutils literal notranslate"><span class="pre">&quot;DD&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;DT&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;TT&quot;</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Fusion reaction rate density (reactions/s/m3).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>NDArray</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="openmc_plasma_source.tokamak_convert_a_alpha_to_R_Z">
+<span class="sig-prename descclassname"><span class="pre">openmc_plasma_source.</span></span><span class="sig-name descname"><span class="pre">tokamak_convert_a_alpha_to_R_Z</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shafranov_factor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">minor_radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">major_radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">triangularity</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">elongation</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/openmc_plasma_source/tokamak_source.html#tokamak_convert_a_alpha_to_R_Z"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#openmc_plasma_source.tokamak_convert_a_alpha_to_R_Z" title="Link to this definition">#</a></dt>
+<dd><p>Converts (r, alpha) cylindrical coordinates to (R, Z) cartesian
+coordinates.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>a</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>NDArray</em>) – Minor radius (cm)</p></li>
+<li><p><strong>alpha</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>NDArray</em>) – Poloidal angle (radians)</p></li>
+<li><p><strong>shafranov_factor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Shafranov factor (cm)</p></li>
+<li><p><strong>minor_radius</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Plasma minor radius (cm)</p></li>
+<li><p><strong>major_radius</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Plasma major radius (cm)</p></li>
+<li><p><strong>triangularity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Plasma triangularity (dimensionless)</p></li>
+<li><p><strong>elongation</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Plasma elongation (dimensionless)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>(R, Z) coordinates (cm, cm)</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><em>Tuple</em></a>[<em>NDArray</em>, <em>NDArray</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="examples.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Examples</p>
+      </div>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sources">Sources</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.tokamak_source"><code class="docutils literal notranslate"><span class="pre">tokamak_source()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.TokamakSource"><code class="docutils literal notranslate"><span class="pre">TokamakSource</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.TokamakSource.source"><code class="docutils literal notranslate"><span class="pre">TokamakSource.source</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.TokamakSource.plasma_volume"><code class="docutils literal notranslate"><span class="pre">TokamakSource.plasma_volume</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.TokamakSource.fusion_power"><code class="docutils literal notranslate"><span class="pre">TokamakSource.fusion_power</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.TokamakSource.plasma"><code class="docutils literal notranslate"><span class="pre">TokamakSource.plasma</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.stellarator_source"><code class="docutils literal notranslate"><span class="pre">stellarator_source()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorSource"><code class="docutils literal notranslate"><span class="pre">StellaratorSource</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorSource.source"><code class="docutils literal notranslate"><span class="pre">StellaratorSource.source</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorSource.plasma_volume"><code class="docutils literal notranslate"><span class="pre">StellaratorSource.plasma_volume</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorSource.fusion_power"><code class="docutils literal notranslate"><span class="pre">StellaratorSource.fusion_power</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorSource.plasma"><code class="docutils literal notranslate"><span class="pre">StellaratorSource.plasma</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.fusion_ring_source"><code class="docutils literal notranslate"><span class="pre">fusion_ring_source()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.fusion_point_source"><code class="docutils literal notranslate"><span class="pre">fusion_point_source()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.plasma_file_source"><code class="docutils literal notranslate"><span class="pre">plasma_file_source()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stellarator-shapes">Stellarator shapes</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.rotating_ellipse"><code class="docutils literal notranslate"><span class="pre">rotating_ellipse()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.shape_from_vmec"><code class="docutils literal notranslate"><span class="pre">shape_from_vmec()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.shape_from_desc"><code class="docutils literal notranslate"><span class="pre">shape_from_desc()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape"><code class="docutils literal notranslate"><span class="pre">StellaratorShape</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.fit_error"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.fit_error</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.from_desc_file"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.from_desc_file()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.from_vmec"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.from_vmec()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.from_vmec_file"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.from_vmec_file()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.num_field_periods"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.num_field_periods</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.r_lmn"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.r_lmn</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.r_modes"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.r_modes</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.surface_modes"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.surface_modes()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.volume"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.volume</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.z_lmn"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.z_lmn</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.StellaratorShape.z_modes"><code class="docutils literal notranslate"><span class="pre">StellaratorShape.z_modes</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#neutron-energies">Neutron energies</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.get_neutron_energy_distribution"><code class="docutils literal notranslate"><span class="pre">get_neutron_energy_distribution()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.get_reactions_from_fuel"><code class="docutils literal notranslate"><span class="pre">get_reactions_from_fuel()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tokamak-plasma">Tokamak plasma</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.tokamak_ion_density"><code class="docutils literal notranslate"><span class="pre">tokamak_ion_density()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.tokamak_ion_temperature"><code class="docutils literal notranslate"><span class="pre">tokamak_ion_temperature()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.tokamak_neutron_source_density"><code class="docutils literal notranslate"><span class="pre">tokamak_neutron_source_density()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.tokamak_reaction_rate"><code class="docutils literal notranslate"><span class="pre">tokamak_reaction_rate()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#openmc_plasma_source.tokamak_convert_a_alpha_to_R_Z"><code class="docutils literal notranslate"><span class="pre">tokamak_convert_a_alpha_to_R_Z()</span></code></a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By openmc-plasma-source contributors
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright openmc-plasma-source contributors.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
