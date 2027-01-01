@@ -1,4 +1,5 @@
 import warnings
+from pathlib import Path
 
 import numpy as np
 import openmc
@@ -7,17 +8,39 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from openmc_plasma_source import (
+    get_neutron_energy_distribution,
     tokamak_convert_a_alpha_to_R_Z,
     tokamak_ion_density,
     tokamak_ion_temperature,
     tokamak_neutron_source_density,
     tokamak_source,
 )
-from openmc_plasma_source.tokamak_source import _toroidal_phi_grid
 
-# Small mesh/grid params used across tests for speed
-FAST_MESH = (20, 20)
-FAST_GRID = 50
+# OpenMC needs a library to start, but the tests have no materials
+openmc.config["cross_sections"] = (
+    Path(__file__).parents[1].resolve() / "examples" / "cross_sections.xml"
+)
+
+
+def sample(source, n_samples=100_000):
+    """Cylindrical R, Z and phi (cm, radians) and energies (eV) sampled by OpenMC"""
+    sphere = openmc.Sphere(r=1e5, boundary_type="vacuum")
+    model = openmc.Model(
+        geometry=openmc.Geometry([openmc.Cell(region=-sphere)]),
+        settings=openmc.Settings(
+            run_mode="fixed source", batches=1, particles=1, source=[source]
+        ),
+    )
+    particles = model.sample_external_source(n_samples, prn_seed=1)
+    x, y, z = np.array([particle.r for particle in particles]).T
+    energies = np.array([particle.E for particle in particles])
+    return np.hypot(x, y), z, np.arctan2(y, x) % (2 * np.pi), energies
+
+
+def assert_mean(samples, expected):
+    """The mean of the samples is within 4 standard errors of the expected one"""
+    standard_error = np.std(samples) / np.sqrt(len(samples))
+    assert abs(np.mean(samples) - expected) < 4 * standard_error
 
 
 @pytest.fixture
@@ -40,8 +63,6 @@ def tokamak_args_dict():
         "ion_temperature_separatrix": 0.1e3,
         "mode": "H",
         "ion_temperature_beta": 6,
-        "mesh_resolution": FAST_MESH,
-        "grid_density": FAST_GRID,
     }
     return args_dict
 
@@ -53,8 +74,15 @@ def tokamak_source_example(tokamak_args_dict):
 
 
 def test_creation(tokamak_source_example):
-    """Tests that tokamak_source returns an openmc.MeshSource"""
-    assert isinstance(tokamak_source_example, openmc.MeshSource)
+    """Tests that tokamak_source returns an openmc.TokamakSource"""
+    assert isinstance(tokamak_source_example, openmc.TokamakSource)
+
+
+def test_old_openmc(tokamak_args_dict, monkeypatch):
+    """An OpenMC without TokamakSource gives an error that says what is needed"""
+    monkeypatch.delattr(openmc, "TokamakSource")
+    with pytest.raises(RuntimeError, match="OpenMC 0.16.0"):
+        tokamak_source(**tokamak_args_dict)
 
 
 @pytest.mark.parametrize(
@@ -138,11 +166,8 @@ def test_bad_triangularity(tokamak_args_dict, triangularity):
     [
         (10.0, 3.0, 0),
         (10.0, 3.0, 1.0),
-        (10.0, 3.0, -1.0),
         (10.0, 3.0, 1.49),
-        (10.0, 3.0, -1.49),
         (10.0, 5.0, 2.49),
-        (10.0, 5.0, -2.49),
     ],
 )
 def test_shafranov_factor(tokamak_args_dict, major_radius, minor_radius, shaf):
@@ -158,6 +183,7 @@ def test_shafranov_factor(tokamak_args_dict, major_radius, minor_radius, shaf):
     "major_radius,minor_radius,shaf",
     [
         (10.0, 3.0, 3.0),
+        (10.0, 3.0, -1.0),
         (10.0, 3.0, -3.0),
         (10.0, 3.0, 1.5),
         (10.0, 3.0, -1.5),
@@ -187,59 +213,22 @@ def test_bad_shafranov_factor(tokamak_args_dict, major_radius, minor_radius, sha
     ],
 )
 def test_angles(tokamak_args_dict, start_angle, rotation_angle):
-    """Checks that a valid sector produces a usable mesh whose total strength is
-    the full torus neutron rate scaled by the sector angle."""
-    tokamak_args_dict["start_angle"] = start_angle
-    tokamak_args_dict["rotation_angle"] = rotation_angle
-    mesh_source = tokamak_source(**tokamak_args_dict).source
-    phi_grid = np.asarray(mesh_source.mesh.phi_grid)
-    # Mesh edges must be increasing and within [0, 2*pi]
-    assert np.all(np.diff(phi_grid) > 0)
-    assert phi_grid[0] >= -1e-12
-    assert phi_grid[-1] <= 2 * np.pi + 1e-9
-    # The sector emits its share of the full torus neutron rate
-    full_torus_args = {
-        **tokamak_args_dict,
-        "start_angle": 0.0,
-        "rotation_angle": 2 * np.pi,
-    }
-    full_torus_rate = tokamak_source(**full_torus_args).source.strength
-    strengths = np.array([s.strength for s in mesh_source.sources.ravel()])
-    expected = full_torus_rate * abs(rotation_angle) / (2 * np.pi)
-    assert np.isclose(strengths.sum(), expected, rtol=1e-9)
+    """Neutrons are born evenly over the sector, and its strength is its share of the
+    neutron rate of the full torus."""
+    full_torus = tokamak_source(**tokamak_args_dict)
+    sector = tokamak_source(
+        **tokamak_args_dict, start_angle=start_angle, rotation_angle=rotation_angle
+    )
+    share = abs(rotation_angle) / (2 * np.pi)
+    assert sector.source.strength == pytest.approx(full_torus.source.strength * share)
+    assert sector.fusion_power == pytest.approx(full_torus.fusion_power * share)
+    assert sector.plasma_volume == pytest.approx(full_torus.plasma_volume * share)
 
-
-@pytest.mark.parametrize(
-    "start_angle, rotation_angle",
-    [
-        (0, np.pi / 2),
-        (0, 2 * np.pi),
-        (-np.pi, np.pi),
-        (3 * np.pi / 4, -np.pi / 4),
-        (7 * np.pi / 4, np.pi / 2),  # crosses the 0 / 2*pi seam
-        (-np.pi / 4, np.pi / 2),  # crosses the seam
-    ],
-)
-def test_toroidal_phi_grid(start_angle, rotation_angle):
-    """The phi grid is valid and its active bins span exactly abs(rotation_angle)."""
-    phi_grid, phi_fraction = _toroidal_phi_grid(start_angle, rotation_angle, n_phi=4)
-    bin_widths = np.diff(phi_grid)
-    # Valid CylindricalMesh edges
-    assert np.all(bin_widths > 0)
-    assert phi_grid[0] >= -1e-12
-    assert phi_grid[-1] <= 2 * np.pi + 1e-9
-    # Strength fractions sum to 1 and the active bins span the requested extent
-    assert np.isclose(phi_fraction.sum(), 1.0)
-    assert np.isclose(bin_widths[phi_fraction > 0].sum(), abs(rotation_angle))
-
-
-@pytest.mark.parametrize("start_angle, rotation_angle", [(7 * np.pi / 4, np.pi / 2)])
-def test_seam_crossing_sector_has_dead_bin(start_angle, rotation_angle):
-    """A seam-crossing sector covers the full circle with a zero-strength bin."""
-    phi_grid, phi_fraction = _toroidal_phi_grid(start_angle, rotation_angle, n_phi=4)
-    assert np.isclose(phi_grid[0], 0.0)
-    assert np.isclose(phi_grid[-1], 2 * np.pi)
-    assert np.any(phi_fraction == 0.0)  # the dead bin
+    phi = sample(sector.source, 20_000)[2]
+    start = min(start_angle, start_angle + rotation_angle)
+    turned = (phi - start) % (2 * np.pi)
+    assert turned.max() <= abs(rotation_angle)
+    assert_mean(turned, abs(rotation_angle) / 2)
 
 
 @pytest.mark.parametrize("start_angle", [3 * np.pi, -3 * np.pi, "hello", (0, 1)])
@@ -256,28 +245,6 @@ def test_bad_rotation_angle(tokamak_args_dict, rotation_angle):
     tokamak_args_dict["rotation_angle"] = rotation_angle
     with pytest.raises((ValueError, TypeError)):
         tokamak_source(**tokamak_args_dict)
-
-
-@pytest.mark.parametrize("mesh_resolution", [(10, 1, 10), (10,), (10, 10, 10, 10)])
-def test_bad_mesh_resolution(tokamak_args_dict, mesh_resolution):
-    """mesh_resolution must be a 2-tuple (n_r, n_z); other lengths are rejected.
-
-    In particular the old 3-tuple (n_r, n_phi, n_z) form should fail with a
-    helpful message rather than silently mis-binning.
-    """
-    tokamak_args_dict["mesh_resolution"] = mesh_resolution
-    with pytest.raises(ValueError, match="two values"):
-        tokamak_source(**tokamak_args_dict)
-
-
-def test_mesh_resolution_sets_single_phi_bin(tokamak_args_dict):
-    """A 2-tuple (n_r, n_z) yields a mesh whose toroidal dimension is a single
-    bin for a full rotation, and the requested r/z resolution."""
-    tokamak_args_dict["mesh_resolution"] = (12, 8)
-    tokamak_args_dict["rotation_angle"] = 2 * np.pi
-    source = tokamak_source(**tokamak_args_dict).source
-    n_r, n_phi, n_z = source.mesh.dimension
-    assert (n_r, n_phi, n_z) == (12, 1, 8)
 
 
 def test_ion_density(tokamak_args_dict):
@@ -422,7 +389,7 @@ def tokamak_source_strategy(draw):
 
     shafranov_factor = draw(
         st.floats(
-            min_value=np.nextafter(-0.5 * minor_radius, +1),
+            min_value=0.0,
             max_value=np.nextafter(0.5 * minor_radius, -1),
             **finites,
         )
@@ -445,8 +412,6 @@ def tokamak_source_strategy(draw):
         ion_temperature_separatrix=0.1e3,
         mode="H",
         ion_temperature_beta=6,
-        mesh_resolution=(10, 10),
-        grid_density=30,
     ).source, {
         "major_radius": major_radius,
         "minor_radius": minor_radius,
@@ -456,40 +421,17 @@ def tokamak_source_strategy(draw):
 
 
 @given(tokamak_source=tokamak_source_strategy())
-@settings(max_examples=30, suppress_health_check=(HealthCheck.too_slow,))
-def test_strengths_sum_to_neutron_rate(tokamak_source):
-    """Tests that the voxel strengths sum to the positive MeshSource strength,
-    the neutron emission rate"""
-    mesh_source = tokamak_source[0]
-    local_strength = sum(source.strength for source in mesh_source.sources.flat)
-    assert mesh_source.strength > 0
-    assert pytest.approx(local_strength) == mesh_source.strength
-
-
-@given(tokamak_source=tokamak_source_strategy())
 @settings(max_examples=50, suppress_health_check=(HealthCheck.too_slow,))
-def test_source_locations_are_within_correct_range(tokamak_source):
-    """Tests that the mesh bounds encompass the plasma cross-section.
-
-    The mesh R bounds should contain [R0-a, R0+a] and the Z bounds should
-    contain [-kappa*a, kappa*a], which is the extent of the last closed
-    magnetic surface.
-    """
-    mesh_source = tokamak_source[0]
-    R_0 = tokamak_source[1]["major_radius"]
-    A = tokamak_source[1]["minor_radius"]
-    El = tokamak_source[1]["elongation"]
-
-    r_grid = np.asarray(mesh_source.mesh.r_grid)
-    z_grid = np.asarray(mesh_source.mesh.z_grid)
-
-    # Mesh R bounds encompass the LCMS
-    assert r_grid[0] <= R_0 - A or np.isclose(r_grid[0], R_0 - A)
-    assert r_grid[-1] >= R_0 + A or np.isclose(r_grid[-1], R_0 + A)
-
-    # Mesh Z bounds encompass the LCMS
-    assert z_grid[0] <= -El * A or np.isclose(z_grid[0], -El * A)
-    assert z_grid[-1] >= El * A or np.isclose(z_grid[-1], El * A)
+def test_any_shape_gives_a_source_that_openmc_can_read(tokamak_source):
+    """Any valid shape gives a source that emits neutrons, and that is the same after
+    it is written for OpenMC and read back."""
+    source, shape = tokamak_source
+    assert source.strength > 0
+    read = openmc.SourceBase.from_xml_element(source.to_xml_element())
+    assert isinstance(read, openmc.TokamakSource)
+    for name, value in shape.items():
+        assert getattr(read, name) == value
+    np.testing.assert_allclose(read.emission_density, source.emission_density)
 
 
 def _uniform_args(**overrides):
@@ -512,55 +454,23 @@ def _uniform_args(**overrides):
         "ion_temperature_pedestal": 5e3,
         "ion_temperature_separatrix": 100,
         "pedestal_radius": 0.8 * 2.92258,
-        "mesh_resolution": (40, 40),
-        "grid_density": 200,
     }
     args.update(overrides)
     return args
 
 
-def _strength_moments(mesh_source):
-    """Strength-weighted <R>, <Z>, <Z^2> over mesh cell centres, plus the Z bin width."""
-    mesh = mesh_source.mesh
-    # MeshSource stores sources flattened in mesh index (Fortran) order
-    strengths = np.array([src.strength for src in mesh_source.sources]).reshape(
-        mesh.dimension, order="F"
-    )
-    strengths = strengths.sum(axis=1)
-    r_grid = np.asarray(mesh.r_grid)
-    z_grid = np.asarray(mesh.z_grid)
-    r_centers = 0.5 * (r_grid[:-1] + r_grid[1:])
-    z_centers = 0.5 * (z_grid[:-1] + z_grid[1:])
-    mean_r = np.average(r_centers, weights=strengths.sum(axis=1))
-    mean_z = np.average(z_centers, weights=strengths.sum(axis=0))
-    mean_z2 = np.average(z_centers**2, weights=strengths.sum(axis=0))
-    return mean_r, mean_z, mean_z2, z_grid[1] - z_grid[0]
-
-
-def test_strengths_are_volume_weighted():
-    """Source strengths must include the plasma volume element R * |J|.
-
-    For uniform emission in a circular torus, Pappus gives the
-    strength-weighted mean radius exactly: <R> = R0 + a^2 / (4 R0). Without
-    the toroidal R factor it would be R0. See "Tokamak D-T neutron source
-    models for different plasma physics confinement modes", C. Fausser et al.,
-    Fusion Engineering and Design, 2012.
-    """
-    args = _uniform_args()
-    R0, a = args["major_radius"], args["minor_radius"]
-    mean_r, mean_z, _, _ = _strength_moments(tokamak_source(**args).source)
-    expected = R0 + a**2 / (4 * R0)
-    assert mean_r == pytest.approx(expected, abs=0.02 * (expected - R0))
-    # up-down symmetric plasma, so the emission is centred on the midplane
-    assert mean_z == pytest.approx(0.0, abs=1e-3 * a)
-
-
 @pytest.mark.parametrize(
-    "elongation, triangularity, shafranov_factor",
-    [(1.557, 0.27, 0.0), (1.557, 0.27, 0.44789), (1.8, 0.5, -0.9), (1.3, -0.4, 1.2)],
+    "elongation, triangularity, shafranov_factor, vertical_shift",
+    [
+        (1.0, 0.0, 0.0, 0.0),
+        (1.557, 0.27, 0.0, 0.0),
+        (1.557, 0.27, 0.44789, 20.0),
+        (1.8, 0.5, 0.9, 0.0),
+        (1.3, -0.4, 1.2, -5.0),
+    ],
 )
-def test_shaped_strengths_match_boundary_integrals(
-    elongation, triangularity, shafranov_factor
+def test_positions_match_boundary_integrals(
+    elongation, triangularity, shafranov_factor, vertical_shift
 ):
     """Uniform emission in a shaped plasma, checked against the boundary alone.
 
@@ -568,12 +478,14 @@ def test_shaped_strengths_match_boundary_integrals(
     closed surface, which the Shafranov shift does not move:
         int R dA = loop R^2/2 dZ,  int R^2 dA = loop R^3/3 dZ,
         int R Z^2 dA = loop R^2 Z^2/2 dZ
-    so the reference never touches the (a, alpha) Jacobian used by the code.
+    so the reference does not use the flux surfaces that OpenMC samples. For the
+    circular plasma the mean radius is R0 + a^2 / (4 R0).
     """
     args = _uniform_args(
         elongation=elongation,
         triangularity=triangularity,
         shafranov_factor=shafranov_factor,
+        vertical_shift=vertical_shift,
     )
     R0, a = args["major_radius"], args["minor_radius"]
 
@@ -586,14 +498,81 @@ def test_shaped_strengths_match_boundary_integrals(
     I2 = np.mean(R**3 / 3 * dZ)
     I3 = np.mean(R**2 * Z**2 / 2 * dZ)
 
-    mean_r, mean_z, mean_z2, dz = _strength_moments(tokamak_source(**args).source)
-    assert mean_z == pytest.approx(0.0, abs=1e-3 * a)
-    expected_r = I2 / I1
-    assert mean_r == pytest.approx(
-        expected_r, abs=0.05 * abs(expected_r - R0) + 1e-3 * a
+    r, z, _, _ = sample(tokamak_source(**args).source)
+    assert_mean(r, I2 / I1)
+    assert_mean(z, vertical_shift)
+    assert_mean((z - vertical_shift) ** 2, I3 / I1)
+
+
+@pytest.mark.parametrize("mode", ["L", "H"])
+def test_radial_profile(tokamak_args_dict, mode):
+    """In a circular plasma the neutrons born at minor radius r are as many as the
+    source density there times r, as the mean of R over the circle is R0."""
+    tokamak_args_dict.update(
+        mode=mode, elongation=1.0, triangularity=0.0, shafranov_factor=0.0
     )
-    # cell-centre binning adds dz^2 / 12 to <Z^2>, small next to the tolerance here
-    assert mean_z2 == pytest.approx(I3 / I1 + dz**2 / 12, rel=5e-3)
+    if mode == "L":
+        tokamak_args_dict["ion_temperature_peaking_factor"] = 1.5
+    a = tokamak_args_dict["minor_radius"]
+    radii = (np.arange(20_000) + 0.5) * a / 20_000
+    density = _ion_density(tokamak_args_dict, radii, mode)
+    temperature = _ion_temperature(tokamak_args_dict, radii, mode)
+    births = radii * sum(
+        tokamak_neutron_source_density(factor * density**2, temperature, reaction)
+        # half deuterium and half tritium
+        for reaction, factor in [("DT", 0.25), ("DD", 0.125), ("TT", 0.125)]
+    )
+
+    r, z, _, _ = sample(tokamak_source(**tokamak_args_dict).source)
+    sampled = np.hypot(r - tokamak_args_dict["major_radius"], z)
+    for power in (1, 2, 4):
+        expected = np.sum(births * radii**power) / np.sum(births)
+        assert_mean(sampled**power, expected)
+
+
+def test_energies_follow_the_temperature(tokamak_args_dict):
+    """Each radius has the energy distribution of its own ion temperature"""
+    source = tokamak_source(**tokamak_args_dict).source
+    assert len(source.energy) == len(source.r_over_a)
+    fuel = {"D": 0.5, "T": 0.5}
+    for i in (0, 77, 160, 199):
+        radius = source.r_over_a[i] * tokamak_args_dict["minor_radius"]
+        temperature = float(_ion_temperature(tokamak_args_dict, radius, "H"))
+        expected = get_neutron_energy_distribution(temperature, fuel)
+        assert source.energy[i].probability == pytest.approx(expected.probability)
+        for have, want in zip(source.energy[i].distribution[:2], expected.distribution):
+            assert have.mean_value == pytest.approx(want.mean_value)
+            assert have.std_dev == pytest.approx(want.std_dev)
+
+
+def test_sampled_energies_of_a_uniform_plasma():
+    """The D+T peak is where it is for the temperature, and the other neutrons are
+    their share of the neutron rate"""
+    from fusion_neutron_utils import (
+        neutron_energy_mean_and_std_dev,
+        relative_neutron_rates,
+    )
+
+    args = _uniform_args()
+    energies = sample(tokamak_source(**args).source)[3]
+    temperature = args["ion_temperature_centre"]
+    mean, std_dev = neutron_energy_mean_and_std_dev(temperature, reaction="D+T=n+a")
+    peak = energies[energies > 11e6]
+    assert_mean(peak, mean)
+    assert np.std(peak) == pytest.approx(std_dev, rel=0.01)
+    dt_share = relative_neutron_rates(
+        temperature, deuterium_fraction=0.5, tritium_fraction=0.5
+    )[0]
+    assert_mean(energies > 11e6, dt_share)
+
+
+def test_l_mode_edge_without_neutrons(tokamak_args_dict):
+    """The L mode temperature is 0 at the plasma edge, where there are no neutrons"""
+    tokamak_args_dict["mode"] = "L"
+    source = tokamak_source(**tokamak_args_dict).source
+    assert source.emission_density[-1] == 0.0
+    assert len(source.energy) == len(source.r_over_a)
+    assert np.all(np.isfinite(sample(source, 1000)[3]))
 
 
 def _ion_density(args, r, mode):
@@ -715,7 +694,7 @@ UNIFORM_PLASMA_CASES = pytest.mark.parametrize(
     [
         (1.0, 0.0, 0.0, {"D": 0.5, "T": 0.5}, 2 * np.pi),
         (1.557, 0.27, 0.44789, {"D": 0.5, "T": 0.5}, 2 * np.pi),
-        (1.8, 0.5, -0.9, {"D": 0.9, "T": 0.1}, np.pi / 2),
+        (1.8, 0.5, 0.9, {"D": 0.9, "T": 0.1}, np.pi / 2),
         (1.3, -0.4, 1.2, {"D": 1.0}, 2 * np.pi),
         (1.557, 0.27, 0.44789, {"T": 1.0}, -np.pi),
     ],
@@ -762,10 +741,8 @@ def test_strength_is_neutron_rate_of_uniform_plasma(
         + 2 * 0.5 * n_t**2 * reac_TT(temperature)
     )
 
-    mesh_source = tokamak_source(**args).source
-    assert mesh_source.strength == pytest.approx(
-        float(volume_m3 * source_density), rel=1e-3
-    )
+    source = tokamak_source(**args).source
+    assert source.strength == pytest.approx(float(volume_m3 * source_density), rel=1e-3)
 
 
 @UNIFORM_PLASMA_CASES
