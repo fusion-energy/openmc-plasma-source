@@ -1,92 +1,65 @@
 from dataclasses import dataclass
-from typing import Tuple, Dict, List, Union
+from typing import Dict, List, Optional, Tuple, Union
 
 import numpy as np
 from numpy.typing import NDArray
 import openmc
-from openmc import IndependentSource
 import openmc.checkvalue as cv
 from fusion_neutron_utils import (
-    fusion_energy_per_reaction,
+    PlasmaSource,
+    TokamakShape,
+    neutron_emission_density,
     neutrons_per_reaction,
+    plasma_profile,
     reactivity,
 )
 
-from .fuel_types import get_neutron_energy_distribution, get_reactions_from_fuel
+from .fuel_types import get_neutron_energy_distribution
 
-_EV_TO_J = 1.602176634e-19
-# The branch that emits neutrons is first
-_REACTION_BRANCHES = {
-    "DD": ("D+D=n+He3", "D+D=p+T"),
-    "DT": ("D+T=n+a",),
-    "TT": ("T+T=2n+a",),
-}
+# Radial intervals of the tables that OpenMC gets
+_INTERVALS = 200
+# Poloidal angles of the tables that OpenMC makes, for half of the plasma
+_POLOIDAL_ANGLES = 501
+# The branch that emits neutrons
+_REACTION_BRANCHES = {"DD": "D+D=n+He3", "DT": "D+T=n+a", "TT": "T+T=2n+a"}
 
 
 @dataclass
 class TokamakSource:
     """Result of creating a tokamak source and its derived metadata."""
 
-    source: openmc.MeshSource
+    source: "openmc.TokamakSource"
     plasma_volume: float
     fusion_power: float
 
 
-def _toroidal_phi_grid(
-    start_angle: float, rotation_angle: float, n_phi: int
-) -> Tuple[NDArray, NDArray]:
-    """Build a CylindricalMesh phi_grid and per-bin source strength fractions.
+def _radial_grid(minor_radius: float, pedestal_radius: Optional[float]) -> NDArray:
+    """Radii from 0 to 1 minor radius, with one on the pedestal as the profiles
+    have a corner there"""
+    if pedestal_radius is None:
+        return np.linspace(0.0, 1.0, _INTERVALS + 1)
+    pedestal = pedestal_radius / minor_radius
+    core = min(max(round(pedestal * _INTERVALS), 1), _INTERVALS - 1)
+    return np.union1d(
+        np.linspace(0.0, pedestal, core + 1),
+        np.linspace(pedestal, 1.0, _INTERVALS - core + 1),
+    )
 
-    The toroidal sector spans an angular width of abs(rotation_angle), divided
-    into n_phi bins. A CylindricalMesh requires phi edges that are increasing
-    and within [0, 2*pi], so when the sector crosses the 0 / 2*pi seam the grid
-    covers the full circle with a zero-strength "dead" bin filling the
-    unselected portion; otherwise it is a partial mesh covering only the sector.
 
-    Args:
-        start_angle: Toroidal angle at which the sector starts (radians).
-        rotation_angle: Toroidal extent of the sector (radians). May be negative.
-        n_phi: Number of bins requested across the sector.
-
-    Returns:
-        (phi_grid, phi_fraction) where phi_grid is the array of bin edges and
-        phi_fraction is the fraction of the total source strength assigned to
-        each bin (summing to 1 over the active bins, 0 in any dead bin).
-    """
-    two_pi = 2 * np.pi
-    width = abs(rotation_angle)
-
-    # A sector spanning the full circle is the whole torus regardless of start.
-    if np.isclose(width, two_pi):
-        phi_grid = np.linspace(0.0, two_pi, n_phi + 1)
-        bin_widths = np.diff(phi_grid)
-        return phi_grid, bin_widths / bin_widths.sum()
-
-    # Normalize the sector start into [0, 2*pi); the unwrapped end may exceed it.
-    lo = min(start_angle, start_angle + rotation_angle) % two_pi
-    hi = lo + width
-    raw = np.linspace(lo, hi, n_phi + 1)
-
-    if hi <= two_pi + 1e-12:
-        # Sector does not cross the seam: a partial mesh covering [lo, hi].
-        phi_grid = np.clip(raw, 0.0, two_pi)
-        bin_widths = np.diff(phi_grid)
-        return phi_grid, bin_widths / width
-
-    # Sector crosses the seam: cover the full circle. The selected angles are
-    # [0, hi - 2*pi] (wrapped end) and [lo, 2*pi] (start); the gap between is a
-    # single dead bin carrying zero strength.
-    seam_hi = hi - two_pi
-    lower = raw[raw < two_pi]  # edges from lo up towards 2*pi
-    upper = raw[raw > two_pi] - two_pi  # wrapped edges from 0 up to seam_hi
-    edges = np.concatenate(([0.0], upper, [seam_hi, lo], lower, [two_pi]))
-    phi_grid = np.unique(edges)  # sorted and deduplicated
-
-    bin_widths = np.diff(phi_grid)
-    mids = 0.5 * (phi_grid[:-1] + phi_grid[1:])
-    active = (mids <= seam_hi + 1e-12) | (mids >= lo - 1e-12)
-    phi_fraction = np.where(active, bin_widths / width, 0.0)
-    return phi_grid, phi_fraction
+def _energy_distributions(
+    ion_temperatures: NDArray, emission: NDArray, fuel: Dict[str, float]
+) -> List[openmc.stats.Univariate]:
+    """The neutron energy distribution at each radius. OpenMC needs one at the radii
+    without neutrons as well, which get that of the nearest radius with neutrons."""
+    emitting = np.flatnonzero(emission > 0.0)
+    distributions = {
+        i: get_neutron_energy_distribution(float(ion_temperatures[i]), fuel)
+        for i in emitting
+    }
+    return [
+        distributions[emitting[np.argmin(np.abs(emitting - i))]]
+        for i in range(len(emission))
+    ]
 
 
 def tokamak_source(
@@ -108,18 +81,16 @@ def tokamak_source(
     shafranov_factor: float,
     start_angle: float = 0.0,
     rotation_angle: float = 2 * np.pi,
-    mesh_resolution: Tuple[int, int] = (100, 100),
-    grid_density: int = 500,
     fuel: Dict[str, float] = {"D": 0.5, "T": 0.5},
+    vertical_shift: float = 0.0,
 ) -> TokamakSource:
     """
-    Creates an openmc.MeshSource representing a tokamak plasma.
+    Creates an openmc.TokamakSource, which needs OpenMC 0.16.0 or newer.
 
-    Uses a CylindricalMesh to discretize the plasma cross-section. A dense
-    grid in plasma (a, alpha) coordinates is forward-mapped to (R, Z) and
-    binned into the mesh. The energy distribution at each mesh voxel is
-    determined by the local ion temperature and fuel composition. This
-    function greatly relies on models described in [1].
+    OpenMC samples positions along the flux surfaces of the plasma. The neutron
+    emission density and the energy distribution of the neutrons at 201 radii are
+    calculated here from the ion density, ion temperature and fuel with
+    fusion_neutron_utils. This function greatly relies on models described in [1].
 
     [1] : Fausser et al, 'Tokamak D-T neutron source models for different
     plasma physics confinement modes', Fus. Eng. and Design,
@@ -156,30 +127,26 @@ def tokamak_source(
         pedestal_radius: Minor radius at pedestal (cm)
         shafranov_factor: Shafranov factor (cm, referred in [1] as
             esh) also known as outward radial displacement of magnetic
-            surfaces
+            surfaces. From 0 to less than half of the minor radius.
         start_angle: The toroidal angle at which the plasma starts, in
             radians. Must be between -2*pi and 2*pi.
         rotation_angle: The toroidal extent of the plasma, in radians. Must
             be a non-zero value between -2*pi and 2*pi. A negative value
-            extends the plasma in the opposite direction from start_angle. A
-            sector that crosses the 0 / 2*pi seam is supported via a full-circle
-            mesh with a zero-strength bin filling the unselected portion.
-        mesh_resolution: Number of mesh bins in (r, z) as a tuple of two
-            values. Defaults to (100, 100). The toroidal (phi) dimension is
-            not exposed: the source is axisymmetric (density and temperature
-            depend only on the minor radius) so the toroidal direction carries
-            no structure and is handled internally.
-        grid_density: Number of points per dimension in the internal
-            (a, alpha) grid used for forward mapping. Defaults to 500.
+            extends the plasma in the opposite direction from start_angle.
         fuel: Isotopes as keys and atom fractions as values
+        vertical_shift: Height of the plasma centre above Z = 0 (cm)
 
     Returns:
-        A TokamakSource containing the openmc.MeshSource, plasma volume in
-        m^3, and total fusion power in MW. Each voxel strength is its neutron
-        emission rate in neutrons per second, so the MeshSource strength (the
-        sum over voxels) is the neutron emission rate of the plasma, which can
+        A TokamakSource containing the openmc.TokamakSource, plasma volume in
+        m^3, and total fusion power in MW. The strength of the source is the
+        neutron emission rate of the plasma in neutrons per second, which can
         be used to normalise tallies.
     """
+    if not hasattr(openmc, "TokamakSource"):
+        raise RuntimeError(
+            "tokamak_source needs openmc.TokamakSource, which is in OpenMC 0.16.0 "
+            f"and newer. The installed version is {openmc.__version__}."
+        )
 
     # Perform sanity checks for inputs not caught by properties
     cv.check_type("major_radius", major_radius, (int, float))
@@ -194,7 +161,8 @@ def tokamak_source(
     cv.check_type("ion_density_separatrix", ion_density_separatrix, (int, float))
     cv.check_less_than("minor_radius", minor_radius, major_radius)
     cv.check_less_than("pedestal_radius", pedestal_radius, minor_radius)
-    cv.check_less_than("shafranov_factor", abs(shafranov_factor), 0.5 * minor_radius)
+    cv.check_greater_than("shafranov_factor", shafranov_factor, 0.0, True)
+    cv.check_less_than("shafranov_factor", shafranov_factor, 0.5 * minor_radius)
     cv.check_greater_than("major_radius", major_radius, 0)
     cv.check_greater_than("minor_radius", minor_radius, 0)
     cv.check_greater_than("elongation", elongation, 0)
@@ -222,47 +190,7 @@ def tokamak_source(
             "rotation_angle must be a non-zero float between -2*pi and 2*pi"
         )
 
-    if len(mesh_resolution) != 2:
-        raise ValueError(
-            "mesh_resolution must be a tuple of two values (n_r, n_z). The "
-            "toroidal dimension is axisymmetric and is handled internally, so "
-            "it is no longer a user parameter."
-        )
-    n_r, n_z = mesh_resolution
-    # The source is axisymmetric, so a single toroidal bin spanning the sector
-    # is sufficient. _toroidal_phi_grid still expands this internally to add a
-    # zero-strength dead bin when the sector crosses the 0 / 2*pi seam.
-    n_phi = 1
-
-    # Compute mesh bounds from geometry
-    R_min = major_radius - minor_radius - abs(shafranov_factor)
-    R_max = major_radius + minor_radius + abs(shafranov_factor)
-    Z_max = elongation * minor_radius
-
-    # Build the toroidal grid. phi_fraction holds the share of source strength
-    # for each phi bin; bins outside the sector (the "dead" bin of a sector
-    # that crosses the 0 / 2*pi seam) get zero.
-    phi_grid, phi_fraction = _toroidal_phi_grid(start_angle, rotation_angle, n_phi)
-    n_phi = len(phi_grid) - 1
-
-    # Create cylindrical mesh
-    mesh = openmc.CylindricalMesh(
-        r_grid=np.linspace(R_min, R_max, n_r + 1),
-        phi_grid=phi_grid,
-        z_grid=np.linspace(-Z_max, Z_max, n_z + 1),
-    )
-
-    # Dense (a, alpha) grid for forward mapping
-    da = minor_radius / grid_density
-    dalpha = 2 * np.pi / grid_density
-    a_centers = np.linspace(0.5 * da, minor_radius - 0.5 * da, grid_density)
-    alpha_centers = np.linspace(0.5 * dalpha, 2 * np.pi - 0.5 * dalpha, grid_density)
-
-    a_grid, alpha_grid = np.meshgrid(a_centers, alpha_centers, indexing="ij")
-    a_flat = a_grid.ravel()
-    alpha_flat = alpha_grid.ravel()
-
-    # Compute densities and temperatures (depend only on minor radius a)
+    radii = _radial_grid(minor_radius, None if mode == "L" else pedestal_radius)
     densities = tokamak_ion_density(
         mode=mode,
         ion_density_centre=ion_density_centre,
@@ -271,11 +199,10 @@ def tokamak_source(
         minor_radius=minor_radius,
         pedestal_radius=pedestal_radius,
         ion_density_separatrix=ion_density_separatrix,
-        r=a_flat,
+        r=radii * minor_radius,
     )
-
     temperatures = tokamak_ion_temperature(
-        r=a_flat,
+        r=radii * minor_radius,
         mode=mode,
         pedestal_radius=pedestal_radius,
         ion_temperature_pedestal=ion_temperature_pedestal / 1e3,
@@ -286,128 +213,73 @@ def tokamak_source(
         minor_radius=minor_radius,
     )
 
-    # Forward-map to (R, Z)
-    R_flat, Z_flat = tokamak_convert_a_alpha_to_R_Z(
-        a=a_flat,
-        alpha=alpha_flat,
-        shafranov_factor=shafranov_factor,
-        minor_radius=minor_radius,
-        major_radius=major_radius,
-        triangularity=triangularity,
-        elongation=elongation,
-    )
-
-    # Weight each grid point by the plasma volume element it represents. The
-    # (a, alpha) grid is uniform, so to recover the true spatial neutron
-    # emission each point must be weighted by the local volume per unit
-    # (a, alpha): dV is proportional to R * |d(R,Z)/d(a,alpha)|, i.e. the
-    # toroidal factor R times the poloidal cross-sectional Jacobian |J|.
-    # Without the R factor the core (small a, small R) is over-represented.
-    # R = R0 + a*cos(alpha + delta*sin(alpha)) + esh*(1 - (a/a_minor)^2)
-    # Z = kappa * a * sin(alpha)
-    theta = alpha_flat + triangularity * np.sin(alpha_flat)
-    dtheta_dalpha = 1 + triangularity * np.cos(alpha_flat)
-    dR_da = np.cos(theta) - 2 * shafranov_factor * a_flat / minor_radius**2
-    dR_dalpha = -a_flat * np.sin(theta) * dtheta_dalpha
-    dZ_da = elongation * np.sin(alpha_flat)
-    dZ_dalpha = elongation * a_flat * np.cos(alpha_flat)
-    jacobian = np.abs(dR_da * dZ_dalpha - dR_dalpha * dZ_da)
-    volume_weight = R_flat * jacobian
-
-    # Plasma volume for the selected toroidal sector, in m^3.
-    plasma_volume = np.sum(volume_weight) * da * dalpha * abs(rotation_angle) * 1e-6
-
-    # Compute total neutron source density across all reactions
-    fuel_densities = {key: densities * value for key, value in fuel.items()}
-    reactions = get_reactions_from_fuel(fuel)
-
-    total_source_density = np.zeros_like(a_flat)
-    total_fusion_power_density = np.zeros_like(a_flat)
-    for reaction in reactions:
-        if reaction == "DD":
-            fuel_density = 0.5 * fuel_densities["D"] ** 2
-        elif reaction == "TT":
-            fuel_density = 0.5 * fuel_densities["T"] ** 2
-        elif reaction == "DT":
-            fuel_density = fuel_densities["T"] * fuel_densities["D"]
-
-        for branch in _REACTION_BRANCHES[reaction]:
-            reaction_rate = fuel_density * reactivity(temperatures, reaction=branch)
-            total_source_density += reaction_rate * neutrons_per_reaction(branch)
-            total_fusion_power_density += (
-                reaction_rate * fusion_energy_per_reaction(branch, "eV") * _EV_TO_J
-            )
-
-    # Bin source density and temperature into mesh cells, weighting each grid
-    # point by the plasma volume element (toroidal R * poloidal Jacobian).
-    weights = total_source_density * volume_weight * da * dalpha
-    temp_weights = temperatures * weights
-
-    r_edges = np.asarray(mesh.r_grid)
-    z_edges = np.asarray(mesh.z_grid)
-
-    binned_strength, _, _ = np.histogram2d(
-        R_flat, Z_flat, bins=[r_edges, z_edges], weights=weights
-    )
-    binned_temp_weight, _, _ = np.histogram2d(
-        R_flat, Z_flat, bins=[r_edges, z_edges], weights=temp_weights
-    )
-
-    # Source-density-weighted mean temperature per cell
-    with np.errstate(divide="ignore", invalid="ignore"):
-        mean_temperature = np.where(
-            binned_strength > 0,
-            binned_temp_weight / binned_strength,
-            0.0,
-        )
-
-    total = binned_strength.sum()
-    if total <= 0.0:
+    fractions = {
+        "deuterium_fraction": fuel.get("D", 0.0),
+        "tritium_fraction": fuel.get("T", 0.0),
+    }
+    # One row for each reaction
+    emission = neutron_emission_density(densities, temperatures, **fractions).sum(0)
+    if not np.any(emission > 0.0):
         raise ValueError(
             "Total neutron source density is zero. This may be caused by "
             "ion temperatures or densities that are too low to produce fusion reactions."
         )
-    # The weights are neutrons per second per radian of toroidal angle, with
-    # the source density in m-3 s-1 and the volume element in cm3, so the
-    # neutron emission rate of the plasma sector in neutrons per second is
-    neutron_rate = weights.sum() * abs(rotation_angle) * 1e-6
-    # Scale the strengths so each voxel holds its neutrons per second and the
-    # MeshSource strength (the sum over voxels) is the neutron emission rate
-    binned_strength *= neutron_rate / total
 
-    # The total fusion power of the plasma sector in W
-    fusion_power_w = (
-        np.sum(total_fusion_power_density * volume_weight * da * dalpha)
-        * abs(rotation_angle)
-        * 1e-6
+    shape = TokamakShape(
+        major_radius=major_radius,
+        minor_radius=minor_radius,
+        elongation=elongation,
+        triangularity=triangularity,
+        shafranov_factor=shafranov_factor,
+        vertical_shift=vertical_shift,
     )
-    fusion_power = fusion_power_w * 1e-6  # MW
-
-    # Create one IndependentSource per mesh voxel
-    sources = np.empty((n_r, n_phi, n_z), dtype=object)
-    for i in range(n_r):
-        for j in range(n_phi):
-            for k in range(n_z):
-                src = IndependentSource()
-                strength = float(binned_strength[i, k]) * phi_fraction[j]
-                temp = float(mean_temperature[i, k])
-
-                if strength > 0 and temp > 0:
-                    src.energy = get_neutron_energy_distribution(
-                        ion_temperature=temp,
-                        fuel=fuel,
-                    )
-                    src.angle = openmc.stats.Isotropic()
-
-                src.strength = strength
-                sources[i, j, k] = src
-
-    mesh_source = openmc.MeshSource(mesh, sources)
+    plasma = PlasmaSource(
+        shape,
+        rho=radii,
+        ion_density=densities,
+        ion_temperature=temperatures,
+        start_angle=start_angle,
+        rotation_angle=rotation_angle,
+        **fractions,
+    )
+    source = openmc.TokamakSource(
+        major_radius=major_radius,
+        minor_radius=minor_radius,
+        elongation=elongation,
+        triangularity=triangularity,
+        shafranov_shift=shafranov_factor,
+        r_over_a=radii,
+        emission_density=emission,
+        energy=_energy_distributions(temperatures, emission, fuel),
+        phi_start=min(start_angle, start_angle + rotation_angle),
+        phi_extent=abs(rotation_angle),
+        n_alpha=_POLOIDAL_ANGLES,
+        vertical_shift=vertical_shift,
+        strength=plasma.neutron_rate,
+    )
     return TokamakSource(
-        source=mesh_source,
-        plasma_volume=float(plasma_volume),
-        fusion_power=float(fusion_power),
+        source=source,
+        plasma_volume=shape.volume * abs(rotation_angle) / (2 * np.pi) * 1e-6,
+        fusion_power=plasma.fusion_power * 1e-6,
     )
+
+
+def _profile(
+    r, mode, minor_radius, pedestal_radius, pedestal, separatrix, **core
+) -> NDArray:
+    """A density or temperature at the minor radii r, in L mode without a pedestal"""
+    if mode not in ["L", "H", "A"]:
+        raise ValueError(f'Mode {mode} not in available options ["L", "H", "A"]')
+    r = np.asarray(r, dtype=float)
+    if np.any(r < 0):
+        raise ValueError("Minor radius must not be negative")
+    if mode != "L":
+        core.update(
+            pedestal_radius=pedestal_radius / minor_radius,
+            pedestal=pedestal,
+            separatrix=separatrix,
+        )
+    return np.asarray(plasma_profile(r / minor_radius, **core))
 
 
 def tokamak_ion_density(
@@ -439,34 +311,16 @@ def tokamak_ion_density(
         ion density (m-3)
     """
 
-    r = np.asarray(r)
-    if np.any(r < 0):
-        raise ValueError("Minor radius must not be negative")
-
-    if mode == "L":
-        density = (
-            ion_density_centre
-            * (1 - (r / minor_radius) ** 2) ** ion_density_peaking_factor
-        )
-    elif mode in ["H", "A"]:
-        r_core = np.minimum(r, pedestal_radius)
-        density = np.where(
-            r < pedestal_radius,
-            (
-                (ion_density_centre - ion_density_pedestal)
-                * (1 - (r_core / pedestal_radius) ** 2) ** ion_density_peaking_factor
-                + ion_density_pedestal
-            ),
-            (
-                (ion_density_pedestal - ion_density_separatrix)
-                * (minor_radius - r)
-                / (minor_radius - pedestal_radius)
-                + ion_density_separatrix
-            ),
-        )
-    else:
-        raise ValueError(f'Mode {mode} not in available options ["L", "H", "A"]')
-    return density
+    return _profile(
+        r,
+        mode,
+        minor_radius,
+        pedestal_radius,
+        centre=ion_density_centre,
+        peaking_factor=ion_density_peaking_factor,
+        pedestal=ion_density_pedestal,
+        separatrix=ion_density_separatrix,
+    )
 
 
 def tokamak_ion_temperature(
@@ -503,40 +357,18 @@ def tokamak_ion_temperature(
         ion temperature (eV)
     """
 
-    r = np.asarray(r)
-    if np.any(r < 0):
-        raise ValueError("Minor radius must not be negative")
-
-    if mode == "L":
-        temperature = (
-            ion_temperature_centre
-            * (1 - (r / minor_radius) ** 2) ** ion_temperature_peaking_factor
-        )
-    elif mode in ["H", "A"]:
-        # Clip r to pedestal_radius in the core branch to avoid raising
-        # a negative base to a non-integer power (which produces NaN).
-        # np.where evaluates both branches for all elements, so without
-        # clipping the r > pedestal_radius elements trigger a warning
-        # even though their values are discarded.
-        r_core = np.minimum(r, pedestal_radius)
-        temperature = np.where(
-            r < pedestal_radius,
-            (
-                ion_temperature_pedestal
-                + (ion_temperature_centre - ion_temperature_pedestal)
-                * (1 - (r_core / pedestal_radius) ** ion_temperature_beta)
-                ** ion_temperature_peaking_factor
-            ),
-            (
-                ion_temperature_separatrix
-                + (ion_temperature_pedestal - ion_temperature_separatrix)
-                * (minor_radius - r)
-                / (minor_radius - pedestal_radius)
-            ),
-        )
-    else:
-        raise ValueError(f'Mode {mode} not in available options ["L", "H", "A"]')
-    return temperature * 1e3
+    return 1e3 * _profile(
+        r,
+        mode,
+        minor_radius,
+        pedestal_radius,
+        centre=ion_temperature_centre,
+        peaking_factor=ion_temperature_peaking_factor,
+        # The L mode profile has no beta
+        beta=2.0 if mode == "L" else ion_temperature_beta,
+        pedestal=ion_temperature_pedestal,
+        separatrix=ion_temperature_separatrix,
+    )
 
 
 def tokamak_convert_a_alpha_to_R_Z(
@@ -600,7 +432,7 @@ def tokamak_neutron_source_density(
     """
 
     reaction_rate = tokamak_reaction_rate(ion_density, ion_temperature, reaction)
-    return reaction_rate * neutrons_per_reaction(_REACTION_BRANCHES[reaction][0])
+    return reaction_rate * neutrons_per_reaction(_REACTION_BRANCHES[reaction])
 
 
 def tokamak_reaction_rate(
@@ -620,7 +452,7 @@ def tokamak_reaction_rate(
         Fusion reaction rate density (reactions/s/m3).
     """
     try:
-        branch = _REACTION_BRANCHES[reaction][0]
+        branch = _REACTION_BRANCHES[reaction]
     except KeyError as exc:
         raise ValueError(
             f'Reaction {reaction} not in available options ["DD", "DT", "TT"]'

@@ -19,11 +19,12 @@ pip install openmc_plasma_source
 ### Tokamak Source
 
 Create a source with a spatial and temperature distribution of a tokamak plasma.
-The function returns an `openmc.MeshSource`, plasma volume, and fusion power.
-The source is backed by a `CylindricalMesh`.
-The plasma cross-section is discretised onto the mesh and each mesh voxel is
-assigned its own neutron source strength (its neutron emission rate in neutrons
-per second) and energy distribution based on the local ion temperature. The
+The function returns an `openmc.TokamakSource`, plasma volume, and fusion power.
+It needs OpenMC 0.16.0 or newer. OpenMC samples positions along the flux surfaces
+of the plasma. The neutron emission and the energy distribution at each radius
+come from the ion density, the ion temperature and the fuel, with the D+T, D+D and
+T+T neutrons of
+[fusion_neutron_utils](https://github.com/fusion-energy/fusion_neutron_utils). The
 strength of the returned source, `my_source.strength`, is the total neutron
 emission rate of the plasma, which can be used to normalise tallies (OpenMC
 tally results are per source neutron).
@@ -55,17 +56,15 @@ make_source = tokamak_source(
 my_source = make_source.source
 ```
 
-The mesh resolution and the density of the internal sampling grid can be
-controlled with optional arguments, along with the toroidal extent of the
-source:
+Optional arguments set the toroidal extent of the source and move the plasma up or
+down:
 
 ```python
 make_source = tokamak_source(
     # ... plasma parameters as above ...
     start_angle=0,                 # toroidal start angle in radians
     rotation_angle=2 * 3.14159,    # toroidal extent in radians
-    mesh_resolution=(100, 100), # number of mesh bins in (r, z)
-    grid_density=500,              # points per dimension in the (a, alpha) grid
+    vertical_shift=0,              # height of the plasma centre in cm
 )
 my_source = make_source.source
 ```
