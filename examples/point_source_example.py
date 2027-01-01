@@ -42,6 +42,9 @@ if isinstance(energies, tuple):
     energies = energies[0]
 import matplotlib.pyplot as plt
 
-plt.hist(energies, bins=1000)
-plt.xlim(14e6 - 2e6, 14e6 + 2e6)
+# the T+T neutrons are below the 14 MeV peak of the D+T neutrons
+plt.hist(energies / 1e6, bins=200)
+plt.xlabel("Energy (MeV)")
+plt.ylabel("Neutrons")
+plt.yscale("log")
 plt.show()

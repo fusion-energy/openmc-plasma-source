@@ -100,18 +100,11 @@ make_source = tokamak_source(
 my_source = make_source.source
 ```
 
-Optional arguments set the toroidal extent of the source and move the plasma up or
-down:
+These arguments are optional:
 
-```python
-make_source = tokamak_source(
-    # ... plasma parameters as above ...
-    start_angle=0,                 # toroidal start angle in radians
-    rotation_angle=2 * 3.14159,    # toroidal extent in radians
-    vertical_shift=0,              # height of the plasma centre in cm
-)
-my_source = make_source.source
-```
+- `start_angle`: toroidal start angle in radians, 0 by default
+- `rotation_angle`: toroidal extent in radians, the full torus by default
+- `vertical_shift`: height of the plasma centre above Z = 0 in cm, 0 by default
 
 The plasma volume and total fusion power are returned separately:
 
@@ -122,14 +115,16 @@ print(make_source.fusion_power)   # total fusion power in MW
 
 For a more complete example check out the [example script](https://github.com/fusion-energy/openmc-plasma-source/blob/main/examples/tokamak_source_example.py).
 
-![out](https://user-images.githubusercontent.com/40028739/135100022-330aa51c-e2a2-401c-9738-90f3e99c84d4.png)
- ![out](https://user-images.githubusercontent.com/40028739/135098576-a94709ef-96b4-4b8d-8fa0-76a201b6c5d2.png)
+Neutrons sampled from the source, for two toroidal sectors ([script](https://github.com/fusion-energy/openmc-plasma-source/blob/main/examples/tokamak_source_plot.py)):
+
+![Birth positions and energies of neutrons from a tokamak source](https://raw.githubusercontent.com/fusion-energy/openmc-plasma-source/main/examples/tokamak_source.png)
 
 ### Stellarator Source
 
 Create a source with the shape of a stellarator plasma. The function returns an
 `openmc.StellaratorSource`, plasma volume, and fusion power, like `tokamak_source`.
-It needs OpenMC 0.16.1 or newer.
+It needs OpenMC 0.16.1 or newer, which is the development version until that is
+released.
 
 The simplest shape is an ellipse that turns around the axis:
 
@@ -203,10 +198,11 @@ my_source = plasma_file_source(
 
 ### Ring Source
 
-
 Create a ring source with temperature distribution of a 20,000 eV plasma.
 
 ```python
+import math
+
 from openmc_plasma_source import fusion_ring_source
 
 my_source = fusion_ring_source(
@@ -217,10 +213,10 @@ my_source = fusion_ring_source(
     fuel={"D": 0.5, "T": 0.5},
 )
 ```
+
 ### Point Source
 
 Create a point source with temperature distribution of a 20,000 eV plasma.
-
 
 ```python
 from openmc_plasma_source import fusion_point_source
@@ -234,8 +230,11 @@ my_source = fusion_point_source(
 
 ## Testing
 
-To run the tests, simply run
+The tests also run the scripts in the
+[examples](https://github.com/fusion-energy/openmc-plasma-source/tree/main/examples)
+folder and the Python code of this README. To run them
 
 ```
+pip install "openmc_plasma_source[tests]"
 pytest tests
 ```

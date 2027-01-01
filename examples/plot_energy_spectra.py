@@ -3,11 +3,11 @@ from openmc_plasma_source import fusion_point_source
 
 import numpy as np
 
-tritium_factions = np.linspace(0, 1, 3)
-tritium_factions = np.concatenate([tritium_factions, [0.99]])
-tritium_factions = np.sort(tritium_factions)
+tritium_fractions = np.linspace(0, 1, 3)
+tritium_fractions = np.concatenate([tritium_fractions, [0.99]])
+tritium_fractions = np.sort(tritium_fractions)
 
-for tritium_fraction in tritium_factions:
+for tritium_fraction in tritium_fractions:
     fuel = {"D": 1 - tritium_fraction, "T": tritium_fraction}
 
     if fuel["D"] == 0:
@@ -34,7 +34,7 @@ for tritium_fraction in tritium_factions:
     )
 
 plt.xlabel("Energy (MeV)")
-plt.ylabel("Neturon energy distribution")
+plt.ylabel("Neutron energy distribution (1/MeV)")
 plt.yscale("log")
 plt.legend()
 plt.ylim(bottom=1e-3)

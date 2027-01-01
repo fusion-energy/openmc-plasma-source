@@ -54,7 +54,7 @@ left.legend(loc="upper left")
 z = np.linspace(-4.5, 4.5, 400)
 energies = mean + z * std_dev
 pure_dt = density(get_neutron_energy_distribution(ion_temperature, fuel), energies)
-share = np.trapezoid(pure_dt, energies)  # D-T neutrons of all the neutrons
+share = pure_dt.sum() * (energies[1] - energies[0])  # D-T part of all the neutrons
 ratio = pure_dt / share / gaussian(energies, mean, std_dev)
 right.plot(energies / 1e6, ratio)
 right.axhline(1, color="C1", linestyle="--")
