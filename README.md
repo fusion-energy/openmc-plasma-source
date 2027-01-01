@@ -37,7 +37,13 @@ OpenMC has functions for a Gaussian peak of D+T or D+D neutrons at one temperatu
    | 20 keV | 14% too few | 18% too many | within 2% |
    | 45.9 keV | 21% too few | 30% too many | within 3% |
 
-This matters most for neutron spectra, such as those of a spectrometer that measures the ion temperature, for reactions with a high energy threshold, such as Fe54 (n,2n), and for anything that D+D or T+T neutrons dominate. Tritium breeding and heating hardly change. The [script of the figure](https://github.com/fusion-energy/openmc-plasma-source/blob/main/examples/plot_neutron_energies.py) can be run for other temperatures and fuels.
+How much each one changes depends on the result. For the D-T plasma of the example below:
+
+- Without T+T neutrons, the rates of reactions that need 14 MeV neutrons are 0.7% too high for each neutron of the source, and there are no neutrons at all between about 4 and 11 MeV.
+- With one temperature for the whole plasma, the Fe54 (n,2n) rate is 22% too low at 20 keV and 13% too high at the 45.9 keV of the centre. Its threshold is close to the D+T peak. Reactions with a lower threshold, such as Fe56 (n,2n), hardly change.
+- The lopsided shape shows in a neutron spectrum, such as that of a spectrometer that measures the ion temperature. It changes reaction rates by 0.2% or less.
+
+Tritium breeding and heating change by less than 1%. The [script of the figure](https://github.com/fusion-energy/openmc-plasma-source/blob/main/examples/plot_neutron_energies.py) can be run for other temperatures and fuels.
 
 ### The same physics in yamc
 
