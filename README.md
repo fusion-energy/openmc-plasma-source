@@ -16,7 +16,7 @@ OpenMC has a tokamak and a stellarator source. They sample neutrons along the fl
 | Reactions | Has Gaussian peaks for D+T and D+D | D+T, D+D and T+T neutrons, each with its own share at each radius. D+D and T+T make 1.2% of the neutrons in the tokamak example below |
 | Shape of the D+T and D+D peaks | Gaussian | Slightly lopsided, as in an exact calculation from the collisions of the ions. At 20 keV a Gaussian has 14% too few D+T neutrons more than 3 standard deviations above the mean |
 | Normalising tallies | Takes a source strength | Finds the neutrons per second, the fusion power and the plasma volume |
-| Stellarator shapes | Reads equilibria of VMEC and DESC | Reads them without DESC installed, and makes a rotating ellipse from a few numbers |
+| Stellarator shapes | Reads files of VMEC, and files of DESC if DESC is installed, which does not support Windows | Reads files of VMEC, VMEC++ and DESC with none of them installed, so on Windows too. Also makes a rotating ellipse from a few numbers |
 | Other sources | | Point and ring sources with the energies of a plasma, and a file of the same neutrons for [another code](#same-neutrons-in-another-code) |
 
 If the emission and energies at each radius are already known, for example from a plasma code, they can go straight into the OpenMC sources without this package.
@@ -156,7 +156,8 @@ my_source = make_source.source
 ```
 
 The shape can also come from an equilibrium of VMEC, VMEC++ or
-[DESC](https://github.com/PlasmaControl/DESC). None of them needs to be installed.
+[DESC](https://github.com/PlasmaControl/DESC). Only the output file is needed. None of the
+codes has to be installed, so this works on Windows too:
 
 ```python
 from openmc_plasma_source import shape_from_desc, shape_from_vmec
