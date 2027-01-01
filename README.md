@@ -19,9 +19,29 @@ OpenMC has a tokamak and a stellarator source. They sample neutrons along the fl
 | Stellarator shapes | Reads equilibria of VMEC and DESC | Reads them without DESC installed, and makes a rotating ellipse from a few numbers |
 | Other sources | | Point and ring sources with the energies of a plasma, and a file of the same neutrons for [another code](#same-neutrons-in-another-code) |
 
-The number of D+D and T+T neutrons and the shape of the peaks matter most for reactions with an energy threshold and for neutron spectra. Many other tallies hardly change. If the emission and energies at each radius are already known, for example from a plasma code, they can go straight into the OpenMC sources without this package.
+If the emission and energies at each radius are already known, for example from a plasma code, they can go straight into the OpenMC sources without this package.
 
-The physics comes from [fusion_neutron_utils](https://github.com/fusion-energy/fusion_neutron_utils), which has no dependency on OpenMC.
+### Why the energies are better
+
+OpenMC has functions for a Gaussian peak of D+T or D+D neutrons at one temperature. The energies of a plasma differ from that in three ways, and this package has all three. None of them needs an extra argument, as they follow from the ion temperature and the fuel.
+
+![Neutron energies of a D-T plasma at 20 keV](https://raw.githubusercontent.com/fusion-energy/openmc-plasma-source/main/examples/neutron_energies.png)
+
+1. **Three reactions make neutrons, not one.** Fuel of deuterium and tritium also has D+D and T+T reactions. D+D neutrons are near 2.5 MeV. A T+T reaction makes two neutrons that share their energy with an alpha particle, so they have any energy up to about 9 MeV, where a D+T source has nothing. The share of each reaction depends on the temperature, so it changes from the centre of the plasma to the edge. In fuel with more tritium, or with only deuterium, these neutrons are no longer few.
+2. **The peak changes with radius.** Hotter ions move faster and spread the neutron energies. In the example below the D+T peak has a standard deviation of 512 keV in the centre, where the ions are at 45.9 keV, and 169 keV where they are at 5 keV. The source has the peaks for the ion temperature at each of 201 radii.
+3. **The peaks are lopsided.** The reaction gives the neutron a speed, and the motion of the two ions adds to it or takes away from it. That makes the *speed* of the neutrons a Gaussian. The energy goes with the square of the speed, so its peak leans: more neutrons are far above the mean than far below it. More than 3 standard deviations from the mean, a Gaussian has these errors against an exact calculation from the collisions of the ions:
+
+   | D+T peak | Gaussian, above the mean | Gaussian, below the mean | This package |
+   | --- | --- | --- | --- |
+   | 10 keV | 11% too few | 12% too many | within 2% |
+   | 20 keV | 14% too few | 18% too many | within 2% |
+   | 45.9 keV | 21% too few | 30% too many | within 3% |
+
+This matters most for neutron spectra, such as those of a spectrometer that measures the ion temperature, for reactions with a high energy threshold, such as Fe54 (n,2n), and for anything that D+D or T+T neutrons dominate. Tritium breeding and heating hardly change. The [script of the figure](https://github.com/fusion-energy/openmc-plasma-source/blob/main/examples/plot_neutron_energies.py) can be run for other temperatures and fuels.
+
+### The same physics in yamc
+
+The physics comes from [fusion_neutron_utils](https://github.com/fusion-energy/fusion_neutron_utils), which has no dependency on OpenMC. The tokamak and stellarator sources of [yamc](https://github.com/fusion-neutronics/yamc-and-yani), another Monte Carlo neutron transport code, use it too. With the same plasma parameters both codes start from the same plasma shape, emission and neutron energies. That makes the codes easier to compare, as a difference in the results then comes from the transport or the nuclear data and not from the source.
 
 ## Installation
 
