@@ -44,6 +44,20 @@ angle where the torus starts.
 ```
 :::
 
+## A stellarator
+
+Birth positions of neutrons in an ellipse that turns around the axis, coloured by their energy.
+Give the script a file of VMEC, VMEC++ or DESC to plot the neutrons of that plasma instead.
+
+```{image} ../examples/stellarator_source.png
+:alt: Birth positions and energies of neutrons in a stellarator plasma
+```
+
+:::{dropdown} Script
+```{literalinclude} ../examples/stellarator_source_plot.py
+```
+:::
+
 ## Plots of the plasma and the energies
 
 :::{dropdown} Neutron energies, and how they differ from a Gaussian

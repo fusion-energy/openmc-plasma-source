@@ -43,7 +43,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=f8e3aeb2"></script>
+    <script src="_static/documentation_options.js?v=1e4d7c41"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
     <link rel="prev" title="The same physics in yamc" href="shared_physics.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.12.2.dev6" />
+  <meta name="docsearch:version" content="0.12.3.dev2" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -374,6 +374,7 @@
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sources-in-a-model">Sources in a model</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#two-sectors-of-a-tokamak">Two sectors of a tokamak</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-stellarator">A stellarator</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plots-of-the-plasma-and-the-energies">Plots of the plasma and the energies</a></li>
 </ul>
             </nav>
@@ -777,6 +778,101 @@ angle where the torus starts.</p>
 <span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Energy (MeV)"</span><span class="p">,</span> <span class="n">shrink</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span> <span class="n">extend</span><span class="o">=</span><span class="s2">"both"</span><span class="p">)</span>
 <span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"tokamak_source.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">"tight"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"wrote tokamak_source.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details></section>
+<section id="a-stellarator">
+<h2>A stellarator<a class="headerlink" href="#a-stellarator" title="Link to this heading">#</a></h2>
+<p>Birth positions of neutrons in an ellipse that turns around the axis, coloured by their energy.
+Give the script a file of VMEC, VMEC++ or DESC to plot the neutrons of that plasma instead.</p>
+<img alt="Birth positions and energies of neutrons in a stellarator plasma" src="_images/stellarator_source.png" />
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Script</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Plot the birth positions of neutrons in a stellarator plasma in 3D, coloured by</span>
+<span class="sd">energy.</span>
+
+<span class="sd">The plasma is a rotating ellipse, or has the shape of an equilibrium if you give the</span>
+<span class="sd">file of one:</span>
+
+<span class="sd">    python stellarator_source_plot.py wout_plasma.nc    (VMEC or VMEC++)</span>
+<span class="sd">    python stellarator_source_plot.py plasma_output.h5  (DESC)</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span>
+
+<span class="n">matplotlib</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"Agg"</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">openmc</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">openmc_plasma_source</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">rotating_ellipse</span><span class="p">,</span>
+    <span class="n">shape_from_desc</span><span class="p">,</span>
+    <span class="n">shape_from_vmec</span><span class="p">,</span>
+    <span class="n">stellarator_source</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># just making use of a local cross section xml file, replace with your own cross sections or comment out</span>
+<span class="n">openmc</span><span class="o">.</span><span class="n">config</span><span class="p">[</span><span class="s2">"cross_sections"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"cross_sections.xml"</span>
+
+<span class="n">N_SAMPLES</span> <span class="o">=</span> <span class="mi">60000</span>
+
+<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+    <span class="n">shape</span> <span class="o">=</span> <span class="n">rotating_ellipse</span><span class="p">(</span>
+        <span class="n">major_radius</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">minor_radius</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">elongation</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">num_field_periods</span><span class="o">=</span><span class="mi">5</span>
+    <span class="p">)</span>
+<span class="k">elif</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".h5"</span><span class="p">):</span>
+    <span class="n">shape</span> <span class="o">=</span> <span class="n">shape_from_desc</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">shape</span> <span class="o">=</span> <span class="n">shape_from_vmec</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+
+<span class="c1"># The profiles of stellarator_source_example.py</span>
+<span class="n">source</span> <span class="o">=</span> <span class="n">stellarator_source</span><span class="p">(</span>
+    <span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">,</span>
+    <span class="n">ion_density_centre</span><span class="o">=</span><span class="mf">1.09e20</span><span class="p">,</span>
+    <span class="n">ion_density_pedestal</span><span class="o">=</span><span class="mf">1.09e20</span><span class="p">,</span>
+    <span class="n">ion_density_peaking_factor</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+    <span class="n">ion_density_separatrix</span><span class="o">=</span><span class="mf">3e19</span><span class="p">,</span>
+    <span class="n">ion_temperature_centre</span><span class="o">=</span><span class="mf">45.9e3</span><span class="p">,</span>
+    <span class="n">ion_temperature_pedestal</span><span class="o">=</span><span class="mf">6.09e3</span><span class="p">,</span>
+    <span class="n">ion_temperature_separatrix</span><span class="o">=</span><span class="mf">0.1e3</span><span class="p">,</span>
+    <span class="n">ion_temperature_peaking_factor</span><span class="o">=</span><span class="mf">8.06</span><span class="p">,</span>
+    <span class="n">ion_temperature_beta</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span>
+    <span class="n">pedestal_rho</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span>
+    <span class="n">mode</span><span class="o">=</span><span class="s2">"H"</span><span class="p">,</span>
+    <span class="n">fuel</span><span class="o">=</span><span class="p">{</span><span class="s2">"D"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"T"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">},</span>
+<span class="p">)</span><span class="o">.</span><span class="n">source</span>
+
+<span class="c1"># Sample neutron birth positions (cm) and energies (MeV) with OpenMC</span>
+<span class="n">sphere</span> <span class="o">=</span> <span class="n">openmc</span><span class="o">.</span><span class="n">Sphere</span><span class="p">(</span><span class="n">r</span><span class="o">=</span><span class="mf">100000.0</span><span class="p">,</span> <span class="n">boundary_type</span><span class="o">=</span><span class="s2">"vacuum"</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">openmc</span><span class="o">.</span><span class="n">Model</span><span class="p">(</span>
+    <span class="n">geometry</span><span class="o">=</span><span class="n">openmc</span><span class="o">.</span><span class="n">Geometry</span><span class="p">([</span><span class="n">openmc</span><span class="o">.</span><span class="n">Cell</span><span class="p">(</span><span class="n">region</span><span class="o">=-</span><span class="n">sphere</span><span class="p">)]),</span>
+    <span class="n">settings</span><span class="o">=</span><span class="n">openmc</span><span class="o">.</span><span class="n">Settings</span><span class="p">(</span>
+        <span class="n">run_mode</span><span class="o">=</span><span class="s2">"fixed source"</span><span class="p">,</span> <span class="n">batches</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">particles</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="p">[</span><span class="n">source</span><span class="p">]</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+<span class="n">particles</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">sample_external_source</span><span class="p">(</span><span class="n">N_SAMPLES</span><span class="p">,</span> <span class="n">prn_seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">particle</span><span class="o">.</span><span class="n">r</span> <span class="k">for</span> <span class="n">particle</span> <span class="ow">in</span> <span class="n">particles</span><span class="p">])</span><span class="o">.</span><span class="n">T</span>
+<span class="n">energy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">particle</span><span class="o">.</span><span class="n">E</span> <span class="k">for</span> <span class="n">particle</span> <span class="ow">in</span> <span class="n">particles</span><span class="p">])</span> <span class="o">/</span> <span class="mf">1e6</span>
+
+<span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">5.5</span><span class="p">))</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">fig</span><span class="o">.</span><span class="n">add_subplot</span><span class="p">(</span><span class="n">projection</span><span class="o">=</span><span class="s2">"3d"</span><span class="p">)</span>
+<span class="n">points</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">energy</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"inferno"</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">linewidths</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">15</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="s2">"equal"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">locator_params</span><span class="p">(</span><span class="n">nbins</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">locator_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">nbins</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"x (cm)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"y (cm)"</span><span class="p">,</span> <span class="n">zlabel</span><span class="o">=</span><span class="s2">"z (cm)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">view_init</span><span class="p">(</span><span class="n">elev</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">azim</span><span class="o">=-</span><span class="mi">50</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Energy (MeV)"</span><span class="p">,</span> <span class="n">shrink</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mf">0.16</span><span class="p">,</span> <span class="n">extend</span><span class="o">=</span><span class="s2">"both"</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"stellarator_source.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">"tight"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"wrote stellarator_source.png"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -1202,6 +1298,7 @@ angle where the torus starts.</p>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sources-in-a-model">Sources in a model</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#two-sectors-of-a-tokamak">Two sectors of a tokamak</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-stellarator">A stellarator</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plots-of-the-plasma-and-the-energies">Plots of the plasma and the energies</a></li>
 </ul>
   </nav></div>
