@@ -14,7 +14,7 @@ openmc.config["cross_sections"] = Path(__file__).parent.resolve() / "cross_secti
 
 N_SAMPLES = 30000
 
-# ITER-like plasma parameters (same as examples/tokamak_source_example.py)
+# The plasma of tokamak_source_example.py
 PLASMA = dict(
     elongation=1.557,
     ion_density_centre=1.09e20,

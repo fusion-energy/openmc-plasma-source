@@ -22,7 +22,16 @@ _REACTION_BRANCHES = {"DD": "D+D=n+He3", "DT": "D+T=n+a", "TT": "T+T=2n+a"}
 
 @dataclass
 class TokamakSource:
-    """Result of creating a tokamak source and its derived metadata."""
+    """
+    What tokamak_source returns
+
+    Attributes:
+        source: The source for the settings of an OpenMC model
+        plasma_volume: Volume of the plasma (m3)
+        fusion_power: Fusion power of the plasma (MW)
+        plasma: The plasma in fusion_neutron_utils, for plasma_file_source. It also
+            has the neutrons per second of each reaction, in neutron_rates.
+    """
 
     source: "openmc.TokamakSource"
     plasma_volume: float
@@ -58,13 +67,12 @@ def tokamak_source(
     OpenMC samples positions along the flux surfaces of the plasma. The neutron
     emission density and the energy distribution of the neutrons at 201 radii are
     calculated here from the ion density, ion temperature and fuel with
-    fusion_neutron_utils. This function greatly relies on models described in [1].
+    fusion_neutron_utils. The model of the plasma is that of Fausser et al, 'Tokamak
+    D-T neutron source models for different plasma physics confinement modes', Fus.
+    Eng. and Design, https://doi.org/10.1016/j.fusengdes.2012.02.025
 
-    [1] : Fausser et al, 'Tokamak D-T neutron source models for different
-    plasma physics confinement modes', Fus. Eng. and Design,
-    https://doi.org/10.1016/j.fusengdes.2012.02.025
+    For example::
 
-    Usage:
         make_source = tokamak_source(**plasma_prms)
         my_source = make_source.source
         my_settings = openmc.Settings()
@@ -78,24 +86,21 @@ def tokamak_source(
         mode: Confinement mode ("L", "H", "A")
         ion_density_centre: Ion density at the plasma centre (m-3)
         ion_density_peaking_factor: Ion density peaking factor
-            (dimensionless, referred in [1] as ion density exponent)
+            (dimensionless, the exponent of the ion density in Fausser et al)
         ion_density_pedestal: Ion density at pedestal (m-3)
         ion_density_separatrix: Ion density at separatrix (m-3)
         ion_temperature_centre: Ion temperature at the plasma
             centre (eV)
         ion_temperature_peaking_factor: Ion temperature peaking
-            factor (dimensionless, referred in [1] as ion temperature
-            exponent alpha_T)
+            factor (dimensionless, alpha_T in Fausser et al)
         ion_temperature_beta: Ion temperature beta exponent
-            (dimensionless, referred in [1] as ion temperature
-            exponent beta_T)
+            (dimensionless, beta_T in Fausser et al)
         ion_temperature_pedestal: Ion temperature at pedestal (eV)
         ion_temperature_separatrix: Ion temperature at separatrix
             (eV)
         pedestal_radius: Minor radius at pedestal (cm)
-        shafranov_factor: Shafranov factor (cm, referred in [1] as
-            esh) also known as outward radial displacement of magnetic
-            surfaces. From 0 to less than half of the minor radius.
+        shafranov_factor: Shafranov factor (cm), how far the magnetic axis is shifted
+            outwards, esh in Fausser et al. From 0 to less than half of the minor radius.
         start_angle: The toroidal angle at which the plasma starts, in
             radians. Must be between -2*pi and 2*pi.
         rotation_angle: The toroidal extent of the plasma, in radians. Must
@@ -107,8 +112,9 @@ def tokamak_source(
     Returns:
         A TokamakSource containing the openmc.TokamakSource, plasma volume in
         m^3, and total fusion power in MW. The strength of the source is the
-        neutron emission rate of the plasma in neutrons per second, which can
-        be used to normalise tallies. Its plasma is for plasma_file_source.
+        neutron emission rate of the plasma in neutrons per second. OpenMC multiplies
+        its tallies by it, so they are per second. Its plasma is for
+        plasma_file_source.
     """
     require_openmc("TokamakSource", "0.16.0")
 
@@ -232,7 +238,7 @@ def tokamak_ion_density(
         mode: Confinement mode ("L", "H", "A")
         ion_density_centre: Ion density at the plasma centre (m-3)
         ion_density_peaking_factor: Ion density peaking factor
-            (dimensionless, referred in [1] as ion density exponent)
+            (dimensionless, the exponent of the ion density in Fausser et al)
         ion_density_pedestal: Ion density at pedestal (m-3)
         minor_radius: Plasma minor radius (cm)
         pedestal_radius: Minor radius at pedestal (cm)
