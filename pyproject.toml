@@ -30,7 +30,7 @@ dependencies = [
     "matplotlib>=3.2.2",
     "h5py",
     "scipy",
-    "fusion_neutron_utils>=0.7.1"
+    "fusion_neutron_utils>=0.8.0"
 ]
 
 [project.urls]

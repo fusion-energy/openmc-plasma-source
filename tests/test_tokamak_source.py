@@ -515,7 +515,7 @@ def test_energies_follow_the_temperature(tokamak_args_dict):
         temperature = float(_ion_temperature(tokamak_args_dict, radius, "H"))
         expected = get_neutron_energy_distribution(temperature, fuel)
         assert source.energy[i].probability == pytest.approx(expected.probability)
-        for have, want in zip(source.energy[i].distribution[:2], expected.distribution):
+        for have, want in zip(source.energy[i].distribution[:4], expected.distribution):
             assert have.mean_value == pytest.approx(want.mean_value)
             assert have.std_dev == pytest.approx(want.std_dev)
 
