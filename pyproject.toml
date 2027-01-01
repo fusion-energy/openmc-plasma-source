@@ -28,6 +28,8 @@ keywords = ["python", "neutron", "fusion", "source", "openmc", "energy", "tokama
 dependencies = [
     "numpy>=1.9",
     "matplotlib>=3.2.2",
+    "h5py",
+    "scipy",
     "fusion_neutron_utils>=0.7.1"
 ]
 

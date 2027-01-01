@@ -112,10 +112,9 @@ def stellarator_source(
         my_settings.source = [make_source.source]
 
     Args:
-        shape: The shape of the plasma, from rotating_ellipse or from
-            StellaratorShape, which takes the Fourier-Zernike coefficients of a DESC
-            equilibrium or, with StellaratorShape.from_vmec, the Fourier coefficients
-            of a VMEC equilibrium. Neither code needs to be installed.
+        shape: The shape of the plasma, from rotating_ellipse, from shape_from_vmec
+            or shape_from_desc for the file of an equilibrium, or from
+            StellaratorShape for Fourier-Zernike coefficients
         mode: Confinement mode ("L", "H", "A")
         ion_density_centre: Ion density at the plasma centre (m-3)
         ion_density_peaking_factor: Ion density peaking factor (dimensionless)

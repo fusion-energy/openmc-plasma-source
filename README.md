@@ -116,10 +116,17 @@ make_source = stellarator_source(
 my_source = make_source.source
 ```
 
-`StellaratorShape` takes the coefficients of any other plasma: `R_lmn` and `Z_lmn` of
-a [DESC](https://github.com/PlasmaControl/DESC) equilibrium or, with
-`StellaratorShape.from_vmec`, `rmnc` and `zmns` of a VMEC `wout` file. Lengths are in
-cm. Neither code needs to be installed.
+The shape can also come from an equilibrium of VMEC, VMEC++ or
+[DESC](https://github.com/PlasmaControl/DESC). None of them needs to be installed.
+
+```python
+from openmc_plasma_source import shape_from_desc, shape_from_vmec
+
+shape = shape_from_vmec("wout_plasma.nc")
+shape = shape_from_desc("plasma_output.h5")
+```
+
+Or from coefficients in cm, with the modes as DESC has them in `R_lmn` and `Z_lmn`:
 
 ```python
 from openmc_plasma_source import StellaratorShape
