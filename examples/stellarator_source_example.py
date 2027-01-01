@@ -15,8 +15,8 @@ geometry = openmc.Geometry([cell])
 
 # create a plasma source
 make_source = stellarator_source(
-    # an ellipse that turns around the axis, or use StellaratorShape for the
-    # coefficients of a DESC or VMEC equilibrium
+    # an ellipse that turns around the axis, or use shape_from_vmec or
+    # shape_from_desc for the file of an equilibrium
     shape=rotating_ellipse(
         major_radius=1000, minor_radius=150, elongation=2, num_field_periods=5
     ),
