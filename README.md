@@ -5,6 +5,24 @@
 
 This python-based package offers a collection of pre-built [OpenMC](https://github.com/openmc-dev/openmc) neutron sources for fusion applications.
 
+## What this adds to OpenMC
+
+OpenMC has a tokamak and a stellarator source. They sample neutrons along the flux surfaces of the plasma, from an emission and an energy distribution that the user gives for each radius. This package works out what to give them from the parameters of the plasma, and returns the OpenMC source ready to use.
+
+| | OpenMC | This package adds |
+| --- | --- | --- |
+| Emission at each radius | Samples the values it is given | Finds them from the ion density, ion temperature and fuel, with profiles for L, H and A confinement mode |
+| Energies at each radius | Samples the distribution it is given | Finds it from the ion temperature at that radius |
+| Reactions | Has Gaussian peaks for D+T and D+D | D+T, D+D and T+T neutrons, each with its own share at each radius. D+D and T+T make 1.2% of the neutrons in the tokamak example below |
+| Shape of the D+T and D+D peaks | Gaussian | Slightly lopsided, as in an exact calculation from the collisions of the ions. At 20 keV a Gaussian has 14% too few D+T neutrons more than 3 standard deviations above the mean |
+| Normalising tallies | Takes a source strength | Finds the neutrons per second, the fusion power and the plasma volume |
+| Stellarator shapes | Reads equilibria of VMEC and DESC | Reads them without DESC installed, and makes a rotating ellipse from a few numbers |
+| Other sources | | Point and ring sources with the energies of a plasma, and a file of the same neutrons for [another code](#same-neutrons-in-another-code) |
+
+The number of D+D and T+T neutrons and the shape of the peaks matter most for reactions with an energy threshold and for neutron spectra. Many other tallies hardly change. If the emission and energies at each radius are already known, for example from a plasma code, they can go straight into the OpenMC sources without this package.
+
+The physics comes from [fusion_neutron_utils](https://github.com/fusion-energy/fusion_neutron_utils), which has no dependency on OpenMC.
+
 ## Installation
 
 OpenMC is required to use this package.
@@ -49,7 +67,7 @@ make_source = tokamak_source(
     minor_radius=292.258,
     pedestal_radius=0.8 * 292.258,
     mode="H",
-    shafranov_factor=0.44789,
+    shafranov_factor=44.789,  # cm
     triangularity=0.270,
     fuel={"D": 0.5, "T": 0.5},
 )
