@@ -81,6 +81,58 @@ For a more complete example check out the [example script](https://github.com/fu
 ![out](https://user-images.githubusercontent.com/40028739/135100022-330aa51c-e2a2-401c-9738-90f3e99c84d4.png)
  ![out](https://user-images.githubusercontent.com/40028739/135098576-a94709ef-96b4-4b8d-8fa0-76a201b6c5d2.png)
 
+### Stellarator Source
+
+Create a source with the shape of a stellarator plasma. The function returns an
+`openmc.StellaratorSource`, plasma volume, and fusion power, like `tokamak_source`.
+It needs OpenMC 0.16.1 or newer.
+
+The simplest shape is an ellipse that turns around the axis:
+
+```python
+from openmc_plasma_source import rotating_ellipse, stellarator_source
+
+shape = rotating_ellipse(
+    major_radius=1000,
+    minor_radius=150,
+    elongation=2,
+    num_field_periods=5,
+)
+make_source = stellarator_source(
+    shape=shape,
+    ion_density_centre=1.09e20,
+    ion_density_pedestal=1.09e20,
+    ion_density_peaking_factor=1,
+    ion_density_separatrix=3e19,
+    ion_temperature_centre=45.9e3,
+    ion_temperature_pedestal=6.09e3,
+    ion_temperature_separatrix=0.1e3,
+    ion_temperature_peaking_factor=8.06,
+    ion_temperature_beta=6,
+    pedestal_rho=0.8,
+    mode="H",
+    fuel={"D": 0.5, "T": 0.5},
+)
+my_source = make_source.source
+```
+
+`StellaratorShape` takes the coefficients of any other plasma: `R_lmn` and `Z_lmn` of
+a [DESC](https://github.com/PlasmaControl/DESC) equilibrium or, with
+`StellaratorShape.from_vmec`, `rmnc` and `zmns` of a VMEC `wout` file. Lengths are in
+cm. Neither code needs to be installed.
+
+```python
+from openmc_plasma_source import StellaratorShape
+
+shape = StellaratorShape(
+    num_field_periods=5,
+    r_modes=[(0, 0, 0), (1, 1, 0), (1, 1, 1), (1, -1, -1)],  # l, m, n
+    r_lmn=[1000, 150, 50, 50],
+    z_modes=[(1, -1, 0), (1, -1, 1), (1, 1, -1)],
+    z_lmn=[150, -50, 50],
+)
+```
+
 ### Ring Source
 
 

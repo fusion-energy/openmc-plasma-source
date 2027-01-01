@@ -1,23 +1,14 @@
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple, Union
+from typing import Dict, Tuple, Union
 
 import numpy as np
 from numpy.typing import NDArray
 import openmc
 import openmc.checkvalue as cv
-from fusion_neutron_utils import (
-    PlasmaSource,
-    TokamakShape,
-    neutron_emission_density,
-    neutrons_per_reaction,
-    plasma_profile,
-    reactivity,
-)
+from fusion_neutron_utils import TokamakShape, neutrons_per_reaction, reactivity
 
-from .fuel_types import get_neutron_energy_distribution
+from .plasma import plasma_tables, profile, require_openmc
 
-# Radial intervals of the tables that OpenMC gets
-_INTERVALS = 200
 # Poloidal angles of the tables that OpenMC makes, for half of the plasma
 _POLOIDAL_ANGLES = 501
 # The branch that emits neutrons
@@ -31,35 +22,6 @@ class TokamakSource:
     source: "openmc.TokamakSource"
     plasma_volume: float
     fusion_power: float
-
-
-def _radial_grid(minor_radius: float, pedestal_radius: Optional[float]) -> NDArray:
-    """Radii from 0 to 1 minor radius, with one on the pedestal as the profiles
-    have a corner there"""
-    if pedestal_radius is None:
-        return np.linspace(0.0, 1.0, _INTERVALS + 1)
-    pedestal = pedestal_radius / minor_radius
-    core = min(max(round(pedestal * _INTERVALS), 1), _INTERVALS - 1)
-    return np.union1d(
-        np.linspace(0.0, pedestal, core + 1),
-        np.linspace(pedestal, 1.0, _INTERVALS - core + 1),
-    )
-
-
-def _energy_distributions(
-    ion_temperatures: NDArray, emission: NDArray, fuel: Dict[str, float]
-) -> List[openmc.stats.Univariate]:
-    """The neutron energy distribution at each radius. OpenMC needs one at the radii
-    without neutrons as well, which get that of the nearest radius with neutrons."""
-    emitting = np.flatnonzero(emission > 0.0)
-    distributions = {
-        i: get_neutron_energy_distribution(float(ion_temperatures[i]), fuel)
-        for i in emitting
-    }
-    return [
-        distributions[emitting[np.argmin(np.abs(emitting - i))]]
-        for i in range(len(emission))
-    ]
 
 
 def tokamak_source(
@@ -142,11 +104,7 @@ def tokamak_source(
         neutron emission rate of the plasma in neutrons per second, which can
         be used to normalise tallies.
     """
-    if not hasattr(openmc, "TokamakSource"):
-        raise RuntimeError(
-            "tokamak_source needs openmc.TokamakSource, which is in OpenMC 0.16.0 "
-            f"and newer. The installed version is {openmc.__version__}."
-        )
+    require_openmc("TokamakSource", "0.16.0")
 
     # Perform sanity checks for inputs not caught by properties
     cv.check_type("major_radius", major_radius, (int, float))
@@ -190,41 +148,6 @@ def tokamak_source(
             "rotation_angle must be a non-zero float between -2*pi and 2*pi"
         )
 
-    radii = _radial_grid(minor_radius, None if mode == "L" else pedestal_radius)
-    densities = tokamak_ion_density(
-        mode=mode,
-        ion_density_centre=ion_density_centre,
-        ion_density_peaking_factor=ion_density_peaking_factor,
-        ion_density_pedestal=ion_density_pedestal,
-        minor_radius=minor_radius,
-        pedestal_radius=pedestal_radius,
-        ion_density_separatrix=ion_density_separatrix,
-        r=radii * minor_radius,
-    )
-    temperatures = tokamak_ion_temperature(
-        r=radii * minor_radius,
-        mode=mode,
-        pedestal_radius=pedestal_radius,
-        ion_temperature_pedestal=ion_temperature_pedestal / 1e3,
-        ion_temperature_centre=ion_temperature_centre / 1e3,
-        ion_temperature_beta=ion_temperature_beta,
-        ion_temperature_peaking_factor=ion_temperature_peaking_factor,
-        ion_temperature_separatrix=ion_temperature_separatrix / 1e3,
-        minor_radius=minor_radius,
-    )
-
-    fractions = {
-        "deuterium_fraction": fuel.get("D", 0.0),
-        "tritium_fraction": fuel.get("T", 0.0),
-    }
-    # One row for each reaction
-    emission = neutron_emission_density(densities, temperatures, **fractions).sum(0)
-    if not np.any(emission > 0.0):
-        raise ValueError(
-            "Total neutron source density is zero. This may be caused by "
-            "ion temperatures or densities that are too low to produce fusion reactions."
-        )
-
     shape = TokamakShape(
         major_radius=major_radius,
         minor_radius=minor_radius,
@@ -233,14 +156,26 @@ def tokamak_source(
         shafranov_factor=shafranov_factor,
         vertical_shift=vertical_shift,
     )
-    plasma = PlasmaSource(
+    tables = plasma_tables(
         shape,
-        rho=radii,
-        ion_density=densities,
-        ion_temperature=temperatures,
+        mode,
+        pedestal_radius / minor_radius,
+        ion_density={
+            "centre": ion_density_centre,
+            "peaking_factor": ion_density_peaking_factor,
+            "pedestal": ion_density_pedestal,
+            "separatrix": ion_density_separatrix,
+        },
+        ion_temperature={
+            "centre": ion_temperature_centre,
+            "peaking_factor": ion_temperature_peaking_factor,
+            "beta": ion_temperature_beta,
+            "pedestal": ion_temperature_pedestal,
+            "separatrix": ion_temperature_separatrix,
+        },
+        fuel=fuel,
         start_angle=start_angle,
         rotation_angle=rotation_angle,
-        **fractions,
     )
     source = openmc.TokamakSource(
         major_radius=major_radius,
@@ -248,38 +183,28 @@ def tokamak_source(
         elongation=elongation,
         triangularity=triangularity,
         shafranov_shift=shafranov_factor,
-        r_over_a=radii,
-        emission_density=emission,
-        energy=_energy_distributions(temperatures, emission, fuel),
+        r_over_a=tables.rho,
+        emission_density=tables.emission,
+        energy=tables.energies,
         phi_start=min(start_angle, start_angle + rotation_angle),
         phi_extent=abs(rotation_angle),
         n_alpha=_POLOIDAL_ANGLES,
         vertical_shift=vertical_shift,
-        strength=plasma.neutron_rate,
+        strength=tables.plasma.neutron_rate,
     )
     return TokamakSource(
         source=source,
         plasma_volume=shape.volume * abs(rotation_angle) / (2 * np.pi) * 1e-6,
-        fusion_power=plasma.fusion_power * 1e-6,
+        fusion_power=tables.plasma.fusion_power * 1e-6,
     )
 
 
-def _profile(
-    r, mode, minor_radius, pedestal_radius, pedestal, separatrix, **core
-) -> NDArray:
-    """A density or temperature at the minor radii r, in L mode without a pedestal"""
-    if mode not in ["L", "H", "A"]:
-        raise ValueError(f'Mode {mode} not in available options ["L", "H", "A"]')
+def _rho(r: Union[float, NDArray], minor_radius: float) -> NDArray:
+    """The normalised radius of a local minor radius"""
     r = np.asarray(r, dtype=float)
     if np.any(r < 0):
         raise ValueError("Minor radius must not be negative")
-    if mode != "L":
-        core.update(
-            pedestal_radius=pedestal_radius / minor_radius,
-            pedestal=pedestal,
-            separatrix=separatrix,
-        )
-    return np.asarray(plasma_profile(r / minor_radius, **core))
+    return r / minor_radius
 
 
 def tokamak_ion_density(
@@ -311,11 +236,10 @@ def tokamak_ion_density(
         ion density (m-3)
     """
 
-    return _profile(
-        r,
+    return profile(
+        _rho(r, minor_radius),
         mode,
-        minor_radius,
-        pedestal_radius,
+        pedestal_radius / minor_radius,
         centre=ion_density_centre,
         peaking_factor=ion_density_peaking_factor,
         pedestal=ion_density_pedestal,
@@ -357,15 +281,13 @@ def tokamak_ion_temperature(
         ion temperature (eV)
     """
 
-    return 1e3 * _profile(
-        r,
+    return 1e3 * profile(
+        _rho(r, minor_radius),
         mode,
-        minor_radius,
-        pedestal_radius,
+        pedestal_radius / minor_radius,
         centre=ion_temperature_centre,
         peaking_factor=ion_temperature_peaking_factor,
-        # The L mode profile has no beta
-        beta=2.0 if mode == "L" else ion_temperature_beta,
+        beta=ion_temperature_beta,
         pedestal=ion_temperature_pedestal,
         separatrix=ion_temperature_separatrix,
     )

@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "openmc_plasma_source"
 dynamic = ["version"]
-description = "Creates tokamak and fusion point sources for OpenMC"
+description = "Creates tokamak, stellarator and fusion point sources for OpenMC"
 readme = "README.md"
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -28,7 +28,7 @@ keywords = ["python", "neutron", "fusion", "source", "openmc", "energy", "tokama
 dependencies = [
     "numpy>=1.9",
     "matplotlib>=3.2.2",
-    "fusion_neutron_utils>=0.7.0"
+    "fusion_neutron_utils>=0.7.1"
 ]
 
 [project.urls]
