@@ -10,13 +10,20 @@ import openmc
 import pytest
 
 ROOT = Path(__file__).parents[1]
-ENVIRONMENT = {**os.environ, "MPLBACKEND": "Agg", "PLOTLY_RENDERER": "json"}
+ENVIRONMENT = {**os.environ, "MPLBACKEND": "Agg"}
+# runs a script with plotly figures made but not opened in a browser
+RUNNER = """
+import runpy, sys
+import plotly.io
+plotly.io.show = lambda figure, *args, **kwargs: figure.to_json()
+runpy.run_path(sys.argv[1], run_name="__main__")
+"""
 HAS_STELLARATOR = hasattr(openmc, "StellaratorSource")
 
 
 def run(script, folder):
     result = subprocess.run(
-        [sys.executable, str(script)],
+        [sys.executable, "-c", RUNNER, str(script)],
         cwd=folder,
         env=ENVIRONMENT,
         capture_output=True,
