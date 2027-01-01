@@ -5,7 +5,7 @@ import numpy as np
 from numpy.typing import NDArray
 import openmc
 import openmc.checkvalue as cv
-from fusion_neutron_utils import StellaratorShape
+from fusion_neutron_utils import PlasmaSource, StellaratorShape
 
 from .plasma import plasma_tables, require_openmc
 
@@ -17,6 +17,7 @@ class StellaratorSource:
     source: "openmc.StellaratorSource"
     plasma_volume: float
     fusion_power: float
+    plasma: PlasmaSource
 
 
 def rotating_ellipse(
@@ -133,7 +134,7 @@ def stellarator_source(
         A StellaratorSource containing the openmc.StellaratorSource, plasma volume in
         m^3, and total fusion power in MW. The strength of the source is the neutron
         emission rate of the plasma in neutrons per second, which can be used to
-        normalise tallies.
+        normalise tallies. Its plasma is for plasma_file_source.
     """
     require_openmc("StellaratorSource", "0.16.1")
     cv.check_type("shape", shape, StellaratorShape)
@@ -190,4 +191,5 @@ def stellarator_source(
         source=source,
         plasma_volume=shape.volume * 1e-6,
         fusion_power=tables.plasma.fusion_power * 1e-6,
+        plasma=tables.plasma,
     )

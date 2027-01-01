@@ -5,7 +5,12 @@ import numpy as np
 from numpy.typing import NDArray
 import openmc
 import openmc.checkvalue as cv
-from fusion_neutron_utils import TokamakShape, neutrons_per_reaction, reactivity
+from fusion_neutron_utils import (
+    PlasmaSource,
+    TokamakShape,
+    neutrons_per_reaction,
+    reactivity,
+)
 
 from .plasma import plasma_tables, profile, require_openmc
 
@@ -22,6 +27,7 @@ class TokamakSource:
     source: "openmc.TokamakSource"
     plasma_volume: float
     fusion_power: float
+    plasma: PlasmaSource
 
 
 def tokamak_source(
@@ -102,7 +108,7 @@ def tokamak_source(
         A TokamakSource containing the openmc.TokamakSource, plasma volume in
         m^3, and total fusion power in MW. The strength of the source is the
         neutron emission rate of the plasma in neutrons per second, which can
-        be used to normalise tallies.
+        be used to normalise tallies. Its plasma is for plasma_file_source.
     """
     require_openmc("TokamakSource", "0.16.0")
 
@@ -196,6 +202,7 @@ def tokamak_source(
         source=source,
         plasma_volume=shape.volume * abs(rotation_angle) / (2 * np.pi) * 1e-6,
         fusion_power=tables.plasma.fusion_power * 1e-6,
+        plasma=tables.plasma,
     )
 
 

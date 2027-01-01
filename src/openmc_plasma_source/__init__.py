@@ -12,6 +12,7 @@ except PackageNotFoundError:
 __all__ = ["__version__"]
 
 from .equilibrium import shape_from_desc, shape_from_vmec
+from .file_source import plasma_file_source
 from .fuel_types import get_neutron_energy_distribution, get_reactions_from_fuel
 from .point_source import fusion_point_source
 from .ring_source import fusion_ring_source
